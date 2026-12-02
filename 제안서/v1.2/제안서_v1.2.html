@@ -1,0 +1,1223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>AMR FMS 개발계획 v1.2</title>
+<!--
+  제안서 v1.2 전체 원본 (v1.0 구성·디자인 + v1.1 설계·시연·AI 내용).
+  PDF: P_project/제안서/v1.2 에서 proposal-v1.2/build.sh
+  발표 중 라이브 시연은 ../시연/index.html (같은 fleet-demo.js 사용)
+-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+:root {
+  --navy: #16202B; --orange: #E8590C; --blue: #1C6E8C; --red: #C0392B; --green: #2E8B57; --amber: #B7791F; --purple: #6D4AE0;
+  --text: #16202B; --sub: #4B5563; --faint: #6B7280; --line: #E3E6EA;
+  --card: #F3F5F7; --alt: #FAFBFC;
+  --b-orange: #FDEEE3; --b-blue: #E3F0F5; --b-red: #FBE7E5; --b-green: #E3F3EA; --b-gray: #ECEEF1;
+  --font: Pretendard, "Apple SD Gothic Neo", sans-serif;
+  --mono: Menlo, "SF Mono", monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+@page { size: 1280px 720px; margin: 0; }
+html, body { background: #fff; font-family: var(--font); color: var(--text);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; word-break: keep-all; }
+.slide { width: 1280px; height: 720px; position: relative; overflow: hidden; padding: 0 68px; break-after: page; background: #fff; }
+.eyebrow { position: absolute; top: 46px; left: 68px; font-size: 12px; font-weight: 700; color: var(--orange); letter-spacing: .12em; }
+h2 { position: absolute; top: 66px; left: 68px; right: 68px; font-size: 34px; font-weight: 800; letter-spacing: -.035em; line-height: 1.25; }
+h2 small { font-size: 17px; font-weight: 500; color: var(--faint); letter-spacing: 0; margin-left: 14px; }
+.lead { position: absolute; top: 118px; left: 68px; right: 68px; font-size: 17px; color: var(--sub); line-height: 1.6; }
+.lead b { color: var(--text); }
+.body { position: absolute; left: 68px; right: 68px; top: 132px; }
+.foot { position: absolute; left: 68px; right: 68px; bottom: 25px; border-top: 1px solid var(--line);
+  padding-top: 10px; font-size: 11.8px; color: var(--faint); display: flex; justify-content: space-between; gap: 20px; }
+.foot .src { flex: 1; }
+code, .mono { font-family: var(--mono); font-size: .86em; background: #EEF0F3; border-radius: 4px; padding: 1px 6px; }
+b, strong { font-weight: 700; }
+.or { color: var(--orange); } .bl { color: var(--blue); } .gr { color: var(--green); } .dim { color: var(--faint); }
+.note { font-size: 13.5px; color: var(--faint); }
+
+table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+th { background: var(--navy); color: #fff; font-weight: 600; text-align: left; padding: 13px 14px; font-size: 14.5px; }
+td { padding: 11px 14px; border-bottom: 1px solid var(--line); line-height: 1.5; vertical-align: top; }
+tbody tr:nth-child(odd) td { background: var(--alt); }
+td.k { font-weight: 700; } td.c, th.c { text-align: center; }
+table.tight td { padding: 8px 14px; }
+table.xt td { padding: 6px 12px; } table.xt th { padding: 10px 12px; }
+td .s { color: var(--faint); font-size: 13px; }
+tr.hot td { background: var(--b-red) !important; }
+tr.hot td.k, tr.hot td.r { color: var(--red); font-weight: 700; }
+tr.hl td { background: var(--b-orange) !important; }
+tr.hl td.k { color: var(--orange); }
+
+.tag { display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 99px; padding: 3px 9px; line-height: 1.3; vertical-align: middle; white-space: nowrap; }
+.t-done { background: var(--b-green); color: var(--green); }
+.t-goal { background: var(--b-orange); color: var(--orange); }
+.t-opt  { background: var(--b-blue); color: var(--blue); }
+.t-base { background: var(--b-gray); color: var(--sub); }
+.t-must { background: var(--orange); color: #fff; }
+.t-live { background: var(--red); color: #fff; letter-spacing: .06em; }
+
+.card { background: var(--card); border-radius: 16px; padding: 24px 26px; }
+.card .no { color: var(--orange); font-weight: 700; font-size: 15px; }
+.card h3 { font-size: 21px; font-weight: 700; margin-top: 8px; letter-spacing: -.02em; }
+.card p { font-size: 16px; color: var(--sub); line-height: 1.7; margin-top: 10px; }
+.card.dark { background: var(--navy); color: #fff; }
+.card.dark .no { color: #F4A47A; }
+.card.dark p { color: #fff; font-size: 17px; }
+.card.plan { background: #fff; border: 2px dashed var(--orange); }
+.box { border: 1.5px solid var(--line); border-radius: 14px; padding: 16px 22px; background: #fff; }
+.box .no { color: var(--orange); font-weight: 700; font-size: 14.5px; }
+.box p { font-size: 15.5px; color: var(--sub); line-height: 1.6; margin-top: 6px; }
+.call { border-left: 4px solid; border-radius: 0 12px 12px 0; padding: 15px 22px; font-size: 16px; line-height: 1.7; }
+.call.blue { background: var(--b-blue); border-color: var(--blue); }
+.call.red { background: var(--b-red); border-color: var(--red); }
+.call.orange { background: var(--b-orange); border-color: var(--orange); }
+.grid { display: grid; gap: 22px; }
+.g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+.flow { display: flex; align-items: stretch; gap: 0; }
+.flow .st { flex: 1; background: var(--card); border-radius: 14px; padding: 18px 18px; }
+.flow .st h4 { font-size: 17px; font-weight: 700; } .flow .st p { font-size: 14.5px; color: var(--sub); line-height: 1.6; margin-top: 8px; }
+.flow .ar { width: 36px; display: flex; align-items: center; justify-content: center; color: var(--faint); font-size: 22px; }
+.flow .st.hi { background: var(--b-orange); }
+.flow .st.plan { background: #fff; border: 2px dashed var(--orange); }
+.pill { display: inline-block; background: var(--card); border-radius: 10px; padding: 9px 16px; font-size: 15.5px; font-weight: 700; }
+.pill.plan { background: var(--b-orange); color: var(--orange); border: 1.5px dashed var(--orange); }
+ul.bul { list-style: none; font-size: 16px; line-height: 1.6; }
+ul.bul li { padding-left: 16px; position: relative; margin-top: 7px; }
+ul.bul li::before { content: "•"; position: absolute; left: 0; }
+ol.pri { font-size: 15.5px; line-height: 1.9; padding-left: 22px; }
+.stat b { display: block; font-size: 52px; font-weight: 800; color: var(--orange); letter-spacing: -.03em; line-height: 1.1; }
+.stat b small { font-size: 26px; }
+.stat.blue b { color: var(--blue); }
+.diagram { position: absolute; left: 68px; right: 68px; top: 166px; bottom: 50px; display: flex; justify-content: center; }
+.diagram img { height: 100%; width: auto; display: block; }
+
+/* 표지 */
+.dark-slide { background: var(--navy); color: #fff; padding: 0 88px; }
+.dark-slide .eyebrow { left: 88px; top: 150px; color: #F4A47A; font-size: 14px; }
+.dark-slide h1 { position: absolute; left: 88px; top: 188px; font-size: 48px; font-weight: 800; line-height: 1.32; letter-spacing: -.035em; }
+.dark-slide .sub { position: absolute; left: 88px; top: 404px; font-size: 19px; color: #C9CFD6; line-height: 1.7; width: 880px; }
+.dark-slide .meta { position: absolute; left: 88px; bottom: 40px; font-size: 15.5px; color: #C9CFD6; line-height: 1.8; }
+
+/* 목차 */
+.toc { position: absolute; left: 70px; right: 70px; top: 150px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(7, 66px); column-gap: 64px; }
+.toc div { display: flex; align-items: center; gap: 26px; border-bottom: 1px solid var(--line); font-size: 22px; }
+.toc span { color: var(--orange); font-weight: 800; font-size: 24px; width: 32px; }
+.toc em { font-style: normal; margin-left: auto; }
+
+/* 간트 */
+.gantt { position: absolute; left: 68px; right: 18px; top: 110px; font-size: 12px; }
+.g-row { display: grid; grid-template-columns: 278px repeat(19, 1fr); height: 16px; align-items: center; }
+.g-row .lb { white-space: nowrap; }
+.g-row.grp .lb { color: var(--orange); font-weight: 700; font-size: 13px; }
+.g-row.grp { border-top: 1px solid var(--line); margin-top: 2px; }
+.bar { height: 11px; border-radius: 99px; }
+.g-head .wk { color: #fff; font-weight: 700; font-size: 12px; text-align: center; border-radius: 6px; height: 19px; line-height: 19px; margin: 0 1px; }
+.g-days { font-size: 10px; color: var(--faint); text-align: center; height: 18px; }
+.dia { width: 11px; height: 11px; background: var(--navy); transform: rotate(45deg); justify-self: center; border-radius: 1px; }
+.dia.or { background: var(--orange); }
+
+.ms { display: flex; flex-direction: column; gap: 9px; }
+.ms div { display: grid; grid-template-columns: 72px 1fr; align-items: center; background: var(--card); border-radius: 10px; padding: 9px 14px; font-size: 14.5px; line-height: 1.45; }
+.ms div b.d { font-size: 15px; color: var(--navy); }
+.ms div.key { background: var(--b-orange); } .ms div.key b.d { color: var(--orange); }
+.ms div.final { background: var(--navy); color: #fff; } .ms div.final b.d { color: #F4A47A; }
+
+/* 시연 (fleet-demo.js) */
+.fleet-wrap { position: absolute; left: 68px; right: 68px; top: 160px; display: grid; grid-template-columns: 742px 1fr; gap: 34px; }
+.fleet-wrap figure svg { display: block; width: 100%; height: auto; }
+.fleet-floor { fill: #fff; stroke: #DADFE4; stroke-width: 2px; }
+.fleet-shelf { fill: #ECEEF1; }
+.fleet-map-label { fill: #4B5563; font: 700 21px var(--font); }
+.fleet-route { fill: none; stroke: #AAB4BC; stroke-width: 2px; stroke-dasharray: 6 8; }
+.fleet-zone { fill: #E3F0F5; fill-opacity: .6; stroke: #BFD9E3; stroke-width: 2px; stroke-dasharray: 9 6; }
+.fleet-zone.is-occupied { fill: #BFD9E3; fill-opacity: 1; stroke: #1C6E8C; stroke-width: 3px; }
+.fleet-node circle { fill: #E3F0F5; stroke: #9CACC0; stroke-width: 1.5px; }
+.fleet-node text { fill: #4B5563; font: 700 16px var(--mono); }
+.fleet-docks { fill: none; stroke: #ADB7BF; stroke-width: 2px; }
+.fleet-robot rect { fill: #1C6E8C; }
+.fleet-robot text { fill: #fff; font: 700 15px var(--mono); }
+.fleet-robot[data-state="ready"] rect { fill: #5F6B78; }
+.fleet-robot[data-state="waiting"] rect { fill: #B7791F; }
+.fleet-robot[data-state="blocked"] rect { fill: #C0392B; }
+.fleet-robot[data-state="done"] rect, .fleet-robot.fleet-robot-bypass rect { fill: #2E8B57; }
+.fleet-key { display: flex; gap: 18px; margin-top: 10px; font-size: 13.5px; color: var(--sub); }
+.fleet-key i { display: inline-block; width: 14px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.fleet-ctl { display: none; }
+.fleet-side { display: flex; flex-direction: column; gap: 16px; }
+.fleet-side section { border-top: 2px solid var(--line); padding-top: 10px; }
+.fleet-side h3 { font-size: 18px; } .fleet-side p { font-size: 15px; color: var(--sub); line-height: 1.6; margin-top: 4px; }
+.fleet-side .goal { background: var(--b-orange); border-top-color: var(--orange); padding: 12px 16px; }
+.fleet-side .goal h3 { color: var(--orange); font-size: 24px; }
+
+@media print { #bar { display: none; } }
+/* ===== 화면 보기 (인쇄·PDF에는 적용 안 됨) ===== */
+@media screen {
+  html, body { background: #2B3038; }
+  body { padding: 64px 0 40px; }
+  .slide { margin: 0 auto 28px; zoom: var(--z, 1); box-shadow: 0 8px 30px rgba(0,0,0,.35); border-radius: 6px; }
+  .fleet-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+  .fleet-ctl button { font: 700 14px var(--font); min-width: 92px; height: 32px; border: 1.5px solid var(--blue); border-radius: 7px; color: var(--blue); background: #fff; cursor: pointer; }
+  .fleet-ctl button[data-play] { background: var(--blue); color: #fff; }
+  .fleet-ctl input { flex: 1; accent-color: var(--blue); }
+  .fleet-ctl output { flex-basis: 100%; font-size: 15px; font-weight: 700; color: var(--navy); min-height: 22px; }
+  #bar { position: fixed; top: 0; left: 0; right: 0; height: 44px; z-index: 10; display: flex; align-items: center; gap: 14px; padding: 0 20px;
+    background: #1B2027; color: #C9CFD6; font: 500 13.5px var(--font); }
+  #bar b { color: #fff; } #bar .sp { margin-left: auto; color: #8A929C; }
+  #bar button { font: 700 13.5px var(--font); background: var(--orange); color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; cursor: pointer; }
+  html:has(body.present), body.present { padding: 0; background: #000; overflow: hidden; }
+  body.present #bar { display: none; }
+  body.present .slide { display: none; position: fixed; left: 50%; top: 50%; margin: 0; zoom: 1; box-shadow: none; border-radius: 0;
+    transform: translate(-50%, -50%) scale(var(--ps, 1)); }
+  body.present .slide.cur { display: block; }
+  body.present.hide-cursor, body.present.hide-cursor * { cursor: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="bar"><b>WAYPOINT 제안서 v1.2</b><span>슬라이드 39장 · 22~24장 시연 포함</span>
+  <span class="sp">P 발표 모드 · ← → 이동 · 시연 장에서 Space 재생 / R 처음으로 · F 전체 화면 · Esc 나가기</span>
+  <button id="go-present">▶ 발표 시작</button></div>
+
+<!-- 1 표지 -->
+<section class="slide dark-slide">
+  <div class="eyebrow">2026-2학기 P-프로젝트 · 개발계획 발표 · 제안서 v1.2</div>
+  <h1>AI 혼잡 예측 기반<br>자율주행 로봇 작업 배정 및<br>교통 제어 시스템</h1>
+  <p class="sub">점유 존 통행 허가와 AI 혼잡 예측으로, 여러 대의 자율주행 로봇이 충돌·교착 없이 더 많은 일을 하게 만드는 중앙 관제 시스템</p>
+  <div class="meta">가천대학교 컴퓨터공학 · 3팀 WAYPOINT · 김대환(팀장) 김민준 최민석 박시현 안태현<br>개발 기간 2026.11.24 ~ 12.18 · 평가발표회 12.16</div>
+</section>
+
+<!-- 2 목차 -->
+<section class="slide">
+  <div class="eyebrow">CONTENTS</div>
+  <h2>목차</h2>
+  <div class="toc">
+    <div><span>01</span>선정 배경 및 선정 사유</div>
+    <div><span>02</span>벤치마킹 — 기존 제품·기술의 한계</div>
+    <div><span>03</span>기술 동향 · 시장 동향 · 로드맵</div>
+    <div><span>04</span>차별성 · 독창성 · 수익성</div>
+    <div><span>05</span>개발 범위(Scope)</div>
+    <div><span>06</span>시스템 아키텍처</div>
+    <div><span>07</span>서비스 시나리오 <em class="tag t-live">시연</em></div>
+    <div><span>08</span>개발 전략 · AI 모듈</div>
+    <div><span>09</span>구성원 R&amp;R</div>
+    <div><span>10</span>개발 일정</div>
+    <div><span>11</span>개발 결과 지표 및 평가 방안</div>
+    <div><span>12</span>개발 환경</div>
+    <div><span>13</span>위험 요소 · 잠재적 이슈</div>
+    <div style="border-bottom:none"></div>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>2</span></div>
+</section>
+
+<!-- 3 AMR이란 -->
+<section class="slide">
+  <div class="eyebrow">들어가며 · 용어</div>
+  <h2>AMR이란? <small>Autonomous Mobile Robot · 자율주행 이동 로봇</small></h2>
+  <p class="lead" style="top:124px;font-size:18px">바닥의 자석 테이프나 QR 코드 같은 <b>정해진 길 없이</b>, 센서로 주변을 인식하고 <b>스스로 경로를 계획해</b> 물건을 옮기는 이동 로봇이다. 창고·공장의 부품 운반, 피킹 보조에 쓰인다.</p>
+  <div class="body" style="top:202px;display:grid;grid-template-columns:350px 1fr;gap:32px">
+    <figure>
+      <img src="assets/mir-robot.jpg" alt="공장 통로에 서 있는 MiR 자율주행 이동 로봇" style="display:block;width:350px;height:262px;object-fit:cover;object-position:50% 70%;border-radius:14px">
+      <figcaption class="note" style="margin-top:6px;font-size:12px">MiR(Mobile Industrial Robots)의 AMR · 사진 AnnaEbdrup, CC BY-SA 4.0, Wikimedia Commons</figcaption>
+    </figure>
+    <div>
+    <table class="tight">
+      <thead><tr><th style="width:120px">구분</th><th style="width:230px">AGV (무인 운반차)</th><th>AMR (자율주행 로봇)</th></tr></thead>
+      <tbody>
+        <tr><td class="k">주행 방식</td><td>바닥 테이프·QR을 따라감</td><td><b>지도 기반 자율 주행</b></td></tr>
+        <tr><td class="k">장애물</td><td>멈춰서 치워질 때까지 대기</td><td><b>우회 경로로 회피</b></td></tr>
+        <tr><td class="k">레이아웃 변경</td><td>테이프·마커 재시공</td><td><b>지도만 수정</b></td></tr>
+        <tr><td class="k">도입 · 확장</td><td>공사 필요, 확장 느림</td><td>기존 시설에 바로 투입</td></tr>
+      </tbody>
+    </table>
+    <div class="grid g3" style="gap:12px;margin-top:14px">
+      <div class="box" style="padding:12px 16px"><div class="no">① 인식</div><p style="font-size:14.5px">LiDAR·카메라로 벽, 선반, 사람을 감지</p></div>
+      <div class="box" style="padding:12px 16px"><div class="no">② 위치 추정 · 지도</div><p style="font-size:14.5px">SLAM 지도 위에서 자기 위치를 추정</p></div>
+      <div class="box" style="padding:12px 16px"><div class="no">③ 경로 계획 · 회피</div><p style="font-size:14.5px">목적지까지 길을 찾고 장애물은 우회</p></div>
+    </div>
+    </div>
+  </div>
+  <div class="call blue" style="position:absolute;left:68px;right:68px;top:540px">AMR 한 대는 혼자서도 잘 다닌다. 하지만 <b>여러 대가 같은 통로를 쓰면 서로의 계획을 모른다.</b> 이들을 묶어 작업을 나누고 통행을 조율하는 중앙 관제가 <b class="or">FMS(Fleet Management System)</b>이며, 본 프로젝트가 만드는 대상이다.</div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>3</span></div>
+</section>
+
+<!-- 4 질문 -->
+<section class="slide">
+  <div class="eyebrow">01 선정 배경</div>
+  <h2>통로 대기와 도착 순서</h2>
+  <div class="body" style="top:150px;display:grid;grid-template-columns:420px 1fr;gap:36px">
+    <div>
+      <div style="font-size:22px;font-weight:700">포장대로 부품을 옮겨야 한다.</div>
+      <p style="font-size:17px;color:var(--sub);line-height:1.75;margin-top:16px">로봇 <b class="bl">A</b>는 가깝지만 한 대만 지나는 통로 건너편에 있고, 로봇 <b class="gr">B</b>는 멀지만 통로를 건너지 않는다.</p>
+      <div style="font-size:22px;font-weight:700;margin-top:34px">어느 쪽에 맡길까?</div>
+      <div class="call orange" style="margin-top:22px">거리만 재면 A다. 그런데 A가 통로 앞에서 오래 기다리면 <b>B가 먼저 도착</b>할 수 있다. 이 판단을 관제가 해야 한다.</div>
+    </div>
+    <svg viewBox="0 0 700 420" style="width:100%;border:1.5px solid var(--line);border-radius:16px">
+      <rect x="40" y="40" width="130" height="130" rx="8" fill="#ECEEF1"/>
+      <rect x="250" y="40" width="250" height="150" rx="6" fill="#ECEEF1"/><text x="375" y="122" text-anchor="middle" fill="#6B7280" font-size="15">선반</text>
+      <rect x="250" y="250" width="250" height="120" rx="6" fill="#ECEEF1"/><text x="375" y="318" text-anchor="middle" fill="#6B7280" font-size="15">선반</text>
+      <rect x="250" y="198" width="250" height="44" fill="#FDEEE3" stroke="#E8590C" stroke-width="2" stroke-dasharray="7 5"/>
+      <text x="375" y="190" text-anchor="middle" fill="#E8590C" font-size="14" font-weight="700">한 대만 지나는 통로</text>
+      <line x1="95" y1="220" x2="590" y2="220" stroke="#1C6E8C" stroke-width="4"/>
+      <rect x="72" y="202" width="38" height="36" rx="7" fill="#1C6E8C"/><text x="91" y="227" text-anchor="middle" fill="#fff" font-weight="800" font-size="17">A</text>
+      <text x="91" y="190" text-anchor="middle" fill="#1C6E8C" font-weight="700" font-size="14">가깝다</text>
+      <rect x="180" y="206" width="30" height="28" rx="6" fill="#B7791F"/><text x="195" y="258" text-anchor="middle" fill="#B7791F" font-size="12.5" font-weight="700">앞선 작업 대기</text>
+      <rect x="380" y="206" width="30" height="28" rx="6" fill="#9AA3AD"/><text x="395" y="262" text-anchor="middle" fill="#6B7280" font-size="12.5">통로 사용 중</text>
+      <rect x="590" y="186" width="90" height="68" rx="8" fill="#16202B"/><text x="635" y="226" text-anchor="middle" fill="#fff" font-weight="700" font-size="16">포장대</text>
+      <rect x="60" y="370" width="38" height="36" rx="7" fill="#2E8B57"/><text x="79" y="395" text-anchor="middle" fill="#fff" font-weight="800" font-size="17">B</text>
+      <path d="M98 388 H635 V254" fill="none" stroke="#2E8B57" stroke-width="4" stroke-dasharray="10 7"/>
+      <text x="200" y="362" fill="#2E8B57" font-weight="700" font-size="14">멀다 · 통로 없음</text>
+    </svg>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>4</span></div>
+</section>
+
+<!-- 5 선정 배경 -->
+<section class="slide">
+  <div class="eyebrow">01 선정 배경</div>
+  <h2>문제는 <span class="or">로봇 사이의 조율</span></h2>
+  <p class="lead" style="top:128px;font-size:19px">물류 자동화는 AMR 1~2대 시범 투입에서 <b>수십 대 동시 운영</b>으로 바뀌는 중이다. 대수가 늘면 아래 문제가 생기고, 로봇 한 대의 성능으로는 풀 수 없다.</p>
+  <div class="body" style="top:212px">
+    <div class="grid g4" style="gap:20px">
+      <div class="box" style="padding:22px">
+        <svg viewBox="0 0 220 80" style="width:100%;height:80px"><rect x="10" y="38" width="200" height="26" fill="#F3F5F7" stroke="#DADFE4"/><rect x="40" y="42" width="30" height="18" rx="4" fill="#E8590C"/><rect x="150" y="42" width="30" height="18" rx="4" fill="#1C6E8C"/><text x="110" y="28" text-anchor="middle" fill="#C0392B" font-size="22" font-weight="700">×</text></svg>
+        <div class="no" style="margin-top:12px">교착 (Deadlock)</div><p>좁은 통로에 양쪽에서 동시에 진입해 둘 다 후진할 수 없다</p></div>
+      <div class="box" style="padding:22px">
+        <svg viewBox="0 0 220 80" style="width:100%;height:80px"><rect x="95" y="2" width="30" height="76" fill="#F3F5F7"/><rect x="60" y="28" width="100" height="26" fill="#F3F5F7"/><rect x="101" y="6" width="18" height="16" rx="3" fill="#E8590C"/><rect x="101" y="58" width="18" height="16" rx="3" fill="#1C6E8C"/><rect x="64" y="33" width="18" height="16" rx="3" fill="#2E8B57"/><rect x="138" y="33" width="18" height="16" rx="3" fill="#6D4AE0"/><circle cx="110" cy="41" r="8" fill="none" stroke="#C0392B" stroke-dasharray="3 2"/></svg>
+        <div class="no" style="margin-top:12px">교차로 혼잡 · 라이브락</div><p>여러 대가 교차로에 몰려 서로 양보만 반복한다</p></div>
+      <div class="box" style="padding:22px">
+        <svg viewBox="0 0 220 80" style="width:100%;height:80px"><rect x="40" y="10" width="22" height="16" rx="3" fill="#2E8B57"/><circle cx="90" cy="40" r="6" fill="#16202B"/><path d="M96 44 Q140 70 170 66" fill="none" stroke="#E8590C" stroke-dasharray="4 3" stroke-width="2"/><rect x="170" y="58" width="22" height="16" rx="3" fill="#E8590C"/></svg>
+        <div class="no" style="margin-top:12px">불필요한 장거리 이동</div><p>가까운 로봇이 아니라 먼저 빈 로봇이 작업을 받는다</p></div>
+      <div class="box" style="padding:22px">
+        <svg viewBox="0 0 220 80" style="width:100%;height:80px"><rect x="20" y="32" width="26" height="16" rx="3" fill="#E8590C"/><rect x="56" y="32" width="26" height="16" rx="3" fill="#1C6E8C"/><rect x="92" y="32" width="26" height="16" rx="3" fill="#2E8B57"/><line x1="124" y1="40" x2="150" y2="40" stroke="#6B7280" stroke-width="2"/><rect x="156" y="22" width="36" height="36" rx="6" fill="#16202B"/><text x="174" y="46" text-anchor="middle" fill="#F4C430" font-size="18">⚡</text></svg>
+        <div class="no" style="margin-top:12px">충전 병목</div><p>여러 로봇이 같은 시간대에 충전소로 몰린다</p></div>
+    </div>
+    <div class="call blue" style="margin-top:24px">전체 로봇의 위치와 계획을 아는 <b>중앙 관제(FMS)의 할당·트래픽 제어</b>가 풀어야 하는 문제다.</div>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>5</span></div>
+</section>
+
+<!-- 6 선정 사유 -->
+<section class="slide">
+  <div class="eyebrow">01 선정 사유</div>
+  <h2>선정 사유</h2>
+  <div class="body" style="top:147px">
+    <div class="grid g3" style="grid-template-rows:240px 227px">
+      <div class="card"><div class="no">01</div><h3>정량 평가가 된다</h3><p>처리량, 충돌·교착 횟수, 구역별 대기시간이 모두 숫자로 나온다. 조건을 고정하고 관제 방식만 바꿔 비교한다.</p></div>
+      <div class="card"><div class="no">02</div><h3>실물 없이 검증할 수 있다</h3><p>FMS는 로봇이 보고한 상태만 본다. 로봇 1대 = 프로세스 1개인 시뮬레이터로 실물과 같은 인터페이스의 10대 실험이 된다.</p></div>
+      <div class="card"><div class="no">03</div><h3>산업 표준에 가깝다</h3><p>유럽 물류 표준 VDA 5050의 핵심 개념(order/state/instant, 노드 통행권 released)을 따른다.</p></div>
+      <div class="card"><div class="no">04</div><h3>여러 기술을 한 번에 다룬다</h3><p>MQTT 분산 통신, C++·MuJoCo 물리 시뮬레이션, FastAPI, 점유 존 통행 제어, AI 예측 모델.</p></div>
+      <div class="card"><div class="no">05</div><h3>기반이 이미 있다</h3><p>FMS(배정·점유 존·충전·승강기·이벤트 로그)와 로봇 시뮬레이터를 구현했다. 개발 기간은 AI와 비교 실험에 집중한다.</p></div>
+      <div class="card dark"><div class="no">목표</div><p style="margin-top:10px">같은 창고·같은 로봇 10대에서 <b>개별 주행 → 규칙 기반 FMS → 혼잡 예측 FMS</b>로 관제를 바꿔, 충돌·교착을 없애고 병목 대기와 완료시간이 줄어드는지 <b>정량 실험으로 입증</b>한다.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>6</span></div>
+</section>
+
+<!-- 7 벤치마킹 -->
+<section class="slide">
+  <div class="eyebrow">02 벤치마킹</div>
+  <h2>기존 제품·기술의 한계</h2>
+  <div class="body" style="top:134px">
+    <table>
+      <thead><tr><th style="width:170px">구분</th><th style="width:230px">대표 예</th><th style="width:330px">한계</th><th>본 프로젝트의 대응</th></tr></thead>
+      <tbody>
+        <tr><td class="k">제조사 전용 FMS</td><td>MiR Fleet, OTTO Fleet Manager, Omron FLOW Core</td><td>주로 자사 로봇만 관제 → 이기종 혼용 시 <b>구역을 나눠 따로 운영</b>. 알고리즘 비공개</td><td>VDA 5050 참고 공개 프로토콜(MQTT+JSON). 프로토콜만 지키면 편입</td></tr>
+        <tr><td class="k">대형 통합 플랫폼</td><td>Amazon Robotics, Geek+, Locus</td><td>레이아웃·WMS를 새로 설계하는 것이 전제 → <b>중소 현장에 부적합</b></td><td>벤더 SLAM 맵을 그대로 올려 기존 시설에 적용</td></tr>
+        <tr><td class="k">오픈소스 관제</td><td>Open-RMF (ROS 2)</td><td>ROS 2 미지원 로봇은 어댑터 필요, 차선(lane) 그래프 수작업, <b>운영 비용 큼</b></td><td>언어 무관 MQTT 계약, 병목 지점만 점유 존으로 표시</td></tr>
+        <tr><td class="k">학술 MAPF</td><td>CBS, ECBS, PIBT, LaCAM</td><td>격자·즉시 정지 가정, 지연·유실 미반영. <b>계획이 어긋날 때 안전한 실행 계층 없음</b></td><td>시간이 아니라 로봇이 보고한 위치로 허가·해제, 어긋나도 정지 측 유지</td></tr>
+        <tr><td class="k">로봇 시뮬레이터</td><td>Gazebo, Isaac Sim, Webots</td><td>무거워 PC 한 대로 10대 이상 실시간 구동 어려움, FMS 브리지 별도</td><td>C++·MuJoCo 경량 시뮬레이터, <b>로봇 1대 = 프로세스 1개</b></td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin-top:12px">※ 상용 제품의 가격·내부 알고리즘은 비공개가 많아 정성 비교만 함</p>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>7</span></div>
+</section>
+
+<!-- 8 자율주행 vs 고정 경로 -->
+<section class="slide">
+  <div class="eyebrow">02 벤치마킹</div>
+  <h2>자율주행 AMR과 고정 경로 관제</h2>
+  <div class="body" style="top:140px">
+    <div class="grid g2" style="gap:26px">
+      <div class="box" style="padding:22px 26px;height:330px">
+        <div style="font-size:19px;font-weight:700" class="bl">AMR이 할 수 있는 것</div>
+        <svg viewBox="0 0 500 150" style="width:100%;height:150px;margin-top:6px">
+          <path d="M60 75 Q250 -10 440 75" fill="none" stroke="#1C6E8C" stroke-width="3"/><text x="250" y="26" text-anchor="middle" fill="#1C6E8C" font-weight="700" font-size="14">길 1</text>
+          <path d="M60 75 Q250 160 440 75" fill="none" stroke="#2E8B57" stroke-width="3" stroke-dasharray="8 6"/><text x="250" y="140" text-anchor="middle" fill="#2E8B57" font-weight="700" font-size="14">길 2</text>
+          <rect x="228" y="56" width="44" height="38" rx="5" fill="#B7791F"/><text x="250" y="110" text-anchor="middle" fill="#B7791F" font-size="12.5">장애물</text>
+          <rect x="20" y="58" width="56" height="34" rx="7" fill="#1C6E8C"/><text x="48" y="80" text-anchor="middle" fill="#fff" font-weight="700" font-size="13">AMR</text>
+          <rect x="424" y="58" width="66" height="34" rx="7" fill="#16202B"/><text x="457" y="80" text-anchor="middle" fill="#fff" font-weight="700" font-size="13">목적지</text>
+        </svg>
+        <ul class="bul" style="margin-top:8px"><li>스스로 경로를 계획하고 장애물을 돌아간다</li><li>같은 목적지로 가는 길을 여러 개 고를 수 있다</li></ul>
+      </div>
+      <div class="box" style="padding:22px 26px;height:330px">
+        <div style="font-size:19px;font-weight:700" class="or">여러 대를 관제할 때 실제로 시키는 것</div>
+        <ul class="bul" style="margin-top:14px;font-size:15.5px">
+          <li>운반 지시의 핵심은 관제가 가진 <b>노드·엣지 그래프</b>. 자유 주행을 금지하는 ‘라인 가이드’ 구역도 정의 <span class="dim" style="font-size:13px">— VDA 5050 3.0.0</span></li>
+          <li>선호 방향 구역으로 <b>일방통행·버스 노선</b>처럼 운행 <span class="dim" style="font-size:13px">— OTTO, Open-RMF도 차선 기반</span></li>
+          <li>좁은 통로 동시 진입 시 <b>교착</b>, 사람이 직접 해소 <span class="dim" style="font-size:13px">— Jeong 외, 2022</span></li>
+        </ul>
+        <div class="call red" style="margin-top:18px;font-size:15px">현장마다 차선 그래프를 그려야 하고, AMR의 우회 능력은 쓰지 못한다.</div>
+      </div>
+    </div>
+    <div style="margin-top:22px;border:2px dashed var(--orange);background:var(--b-orange);border-radius:14px;padding:16px 22px;display:flex;align-items:center;gap:14px">
+      <b class="or" style="font-size:18px;margin-right:10px">본 프로젝트의 접근</b>
+      <span class="pill" style="background:#fff">병목 지점의 출입만 관제</span>
+      <span class="pill" style="background:#fff">그 사이는 로봇이 스스로 경로 계획</span>
+      <span class="pill" style="background:#fff">우회로가 있으면 예상 대기로 통로 선택</span>
+    </div>
+  </div>
+  <div class="foot"><span class="src">출처 · VDA 5050 V3.0.0 §6.1.1 LINE_GUIDED · OTTO Motors (2023) · Open-RMF Discourse (2025) · Jeong 외, arXiv:2207.08902 (2022)</span><span>8</span></div>
+</section>
+
+<!-- 9 시장 -->
+<section class="slide">
+  <div class="eyebrow">03 시장 동향</div>
+  <h2>시장 동향</h2>
+  <div class="body" style="top:146px">
+    <div class="grid g3" style="gap:22px">
+      <div class="card stat blue" style="min-height:212px"><div class="dim" style="font-size:14px;font-weight:700">운송·물류용 로봇 판매 (IFR 2025)</div><b style="margin-top:10px">117,500<small>대</small></b><p>전문 서비스 로봇 판매의 <b>47%</b>, 판매 대수 기준 1위 용도</p></div>
+      <div class="card stat" style="min-height:212px"><div class="dim" style="font-size:14px;font-weight:700">글로벌 AMR 시장 (MarketsandMarkets)</div><b style="margin-top:10px">$4.56B<small> (2030)</small></b><p>2025년 $2.25B에서 연평균 약 15% 성장 (기관별 전망 13~21%)</p></div>
+      <div class="card stat" style="min-height:212px"><div class="dim" style="font-size:14px;font-weight:700">현장 사례 (TE Connectivity)</div><b style="margin-top:10px">MiR 6<small>대</small></b><p>관제 SW가 작업 우선순위·구역 이동 조율·충전을 통합 관리</p></div>
+    </div>
+    <ul class="bul" style="margin-top:26px;font-size:17px">
+      <li><b>RaaS(구독형 로봇)</b> 확산 → 한 현장에 여러 제조사 로봇이 섞임 → <b class="or">이기종 통합 관제 수요 증가</b></li>
+      <li>하드웨어보다 <b>운영 소프트웨어(관제·최적화)</b>가 생산성 차이를 만드는 단계로 이동</li>
+      <li>국내: 로봇산업 육성 정책과 대형 물류센터 자동화로 수요 증가 (국내 AMR 단독 공식 통계는 확인 못 함)</li>
+    </ul>
+    <p class="note" style="margin-top:16px">IFR 수치는 조사에 집계된 로봇 대수이며 관제 소프트웨어 매출 규모는 별도로 추산하지 않았다.</p>
+  </div>
+  <div class="foot"><span class="src">출처 · IFR, Global Sales of Professional Service Robots (2026.9.30) · MarketsandMarkets AMR Market (2025) · GM Insights · MiR, TE Connectivity case study</span><span>9</span></div>
+</section>
+
+<!-- 10 기술 동향·로드맵 -->
+<section class="slide">
+  <div class="eyebrow">03 기술 동향 · 로드맵</div>
+  <h2>기술 동향과 로드맵</h2>
+  <div class="body" style="top:150px">
+    <table>
+      <thead><tr><th style="width:170px">분야</th><th style="width:450px">동향</th><th>본 프로젝트 반영</th></tr></thead>
+      <tbody>
+        <tr><td class="k">상호운용 표준</td><td>VDA 5050이 FMS-로봇 명령 표준으로 자리잡는 중. v3.0 — 자유주행 로봇·zone 지원</td><td>order/state/instant, <code>released</code> 통행권, LWT connection 차용</td></tr>
+        <tr><td class="k">MAPF</td><td>CBS·ECBS, PIBT·LaCAM(대규모 실시간), lifelong·robust MAPF</td><td>병목만 점유 존으로 관제, 위치 증거로 허가해 실행 지연에 강하게</td></tr>
+        <tr><td class="k">학습 기반 관제</td><td>혼잡 예측(시계열·그래프 신경망), 학습 기반 배차·경로 선택</td><td>구역별 대기 예측 → 배차·통로 선택, 배터리 예측, 이상 탐지</td></tr>
+        <tr><td class="k">디지털 트윈</td><td>실물 투입 전 가상 환경에서 레이아웃·대수 검증</td><td>시뮬레이터와 실물이 같은 프로토콜 → 그대로 테스트베드</td></tr>
+      </tbody>
+    </table>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);margin-top:26px">
+      <div style="border-top:5px solid var(--orange);padding:16px 24px 0 0"><div style="font-size:20px;font-weight:800">1차 · 2026.11.24 ~ 12.18 <span class="tag t-goal" style="font-size:12.5px">이번 범위</span></div><p style="font-size:15.5px;color:var(--faint);line-height:1.75;margin-top:10px">점유 존 관제 + 혼잡 예측(+배터리·이상 탐지) + 웹 관제 + 로봇 10대 정량 실험</p></div>
+      <div style="border-top:5px solid var(--blue);padding:16px 24px 0 26px"><div style="font-size:20px;font-weight:800">2차 · 후속 과제</div><p style="font-size:15.5px;color:var(--faint);line-height:1.75;margin-top:10px">실물 로봇 1~2대(ROS 2 브리지), 이동 중 통로 변경, 20대 이상 실험</p></div>
+      <div style="border-top:5px solid #9AA3AD;padding:16px 0 0 26px"><div style="font-size:20px;font-weight:800">3차 · 사업화 검토</div><p style="font-size:15.5px;color:var(--faint);line-height:1.75;margin-top:10px">VDA 5050 정식 어댑터, WMS/MES 연동, 멀티사이트 SaaS, 도입 전 시뮬레이션 서비스</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>10</span></div>
+</section>
+
+<!-- 11 차별성 1 -->
+<section class="slide">
+  <div class="eyebrow">04 차별성</div>
+  <h2>차별성 ① <span class="or">병목</span> 중심 관제</h2>
+  <div class="body" style="top:146px">
+    <table style="font-size:16.5px">
+      <thead><tr><th style="width:200px">구분</th><th style="width:400px">정해진 길 방식 (기존)</th><th>본 프로젝트 FMS</th></tr></thead>
+      <tbody>
+        <tr><td class="k">경로를 정하는 주체</td><td class="dim">관제가 노드·엣지 그래프로 전 구간을 지정</td><td>병목의 입구·출구만 관제가 지정, 그 사이는 로봇이 A*로 계획</td></tr>
+        <tr><td class="k">병목 처리</td><td class="dim">일방통행·차선 고정으로 마주침 자체를 막음</td><td>점유 존: 대기 지점에서 허가 → 진입 → 출구 통과·차체 이탈 확인 후 해제</td></tr>
+        <tr><td class="k">맵 준비</td><td class="dim">차선·경유지 그래프를 현장마다 그림</td><td>벤더 SLAM 맵을 그대로 쓰고 병목 지점만 존으로 표시</td></tr>
+        <tr class="hl"><td class="k">혼잡 판단</td><td class="dim">지금 점유된 곳</td><td><b>지금 점유 + 이미 예약된 통과 + 예측</b></td></tr>
+        <tr class="hl"><td class="k">우회로</td><td class="dim">미리 그린 차선 안에서만</td><td><b>통로마다 예상 대기 + 이동 시간을 비교해 선택</b></td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin-top:14px">‘정해진 길 방식’은 8장에서 본 표준·제품의 관제 방식을 일반화한 것이다. 혼잡 판단·우회로 두 행이 이번 개발의 AI 고도화 대상이다.</p>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>11</span></div>
+</section>
+
+<!-- 12 차별성 2 통행권 -->
+<section class="slide">
+  <div class="eyebrow">04 차별성</div>
+  <h2>차별성 ② <span class="or">통행권</span> 기반 제어</h2>
+  <div class="body" style="top:140px;display:grid;grid-template-columns:1fr 520px;gap:36px">
+    <div>
+      <div style="font-size:15px;font-weight:700">오더 노드 목록</div>
+      <svg viewBox="0 0 600 170" style="width:100%;margin-top:6px">
+        <line x1="30" y1="70" x2="570" y2="70" stroke="#DADFE4" stroke-width="6" stroke-linecap="round"/>
+        <g font-size="14" font-weight="700" text-anchor="middle">
+          <circle cx="50" cy="70" r="20" fill="#2E8B57"/><text x="50" y="75" fill="#fff">n0</text>
+          <circle cx="170" cy="70" r="20" fill="#2E8B57"/><text x="170" y="75" fill="#fff">n1</text>
+          <circle cx="290" cy="70" r="20" fill="#2E8B57"/><text x="290" y="75" fill="#fff">n2</text>
+          <circle cx="420" cy="70" r="20" fill="#fff" stroke="#C0392B" stroke-width="3"/><text x="420" y="75" fill="#C0392B">n3</text>
+          <circle cx="540" cy="70" r="20" fill="#fff" stroke="#C0392B" stroke-width="3"/><text x="540" y="75" fill="#C0392B">n4</text>
+        </g>
+        <rect x="212" y="18" width="38" height="24" rx="5" fill="#E8590C"/><text x="231" y="12" text-anchor="middle" font-size="12" fill="#E8590C">로봇</text>
+        <line x1="355" y1="30" x2="355" y2="112" stroke="#C0392B" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="170" y="122" text-anchor="middle" fill="#2E8B57" font-size="14" font-weight="700">released = true</text>
+        <text x="480" y="122" text-anchor="middle" fill="#C0392B" font-size="14" font-weight="700">released = false</text>
+        <text x="355" y="156" text-anchor="middle" fill="#C0392B" font-size="13">여기서 스스로 정지 → BUSY/WAITING</text>
+      </svg>
+      <div class="card" style="margin-top:16px;padding:18px 22px"><b style="font-size:15px">통행권이 생기면</b><p style="font-size:14.5px;margin-top:6px">FMS가 <code>order_update_id</code>를 올려 같은 오더를 재발행 → n3까지 released 확장. 로봇은 자기 값보다 큰 update_id만 받아 통행권이 되돌려지지 않는다.</p></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card" style="padding:20px 24px"><h3 style="margin-top:0">왜 안전한가</h3><p>메시지가 유실되거나 FMS가 죽어도 로봇은 <b>추가 통행권을 못 받아 멈출 뿐</b>이다. "멈춰" 명령 방식은 그 명령이 유실되면 사고가 난다.</p></div>
+      <div class="card" style="padding:20px 24px"><h3 style="margin-top:0">FMS는 시뮬레이터와 실물을 구분하지 않는다</h3><p>로봇 물리는 로봇 프로세스 안에만 있다. FMS는 MQTT 보고값만 본다 → 시뮬레이터로 검증한 FMS를 <b>코드 수정 없이 실물에</b>.</p></div>
+      <div class="card" style="padding:20px 24px"><h3 style="margin-top:0">로봇 1대 = 프로세스 1개</h3><p>장애 주입은 프로세스 <code>kill</code>. 브로커가 LWT로 <code>CONNECTION_BROKEN</code>을 대신 알린다 — 실제와 같은 방식으로 장애 대응 검증.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>12</span></div>
+</section>
+
+<!-- 14 독창성 -->
+<section class="slide">
+  <div class="eyebrow">04 독창성</div>
+  <h2>독창성</h2>
+  <div class="body" style="top:140px">
+    <div class="grid g3" style="gap:22px">
+      <div class="card" style="height:262px"><div class="no">01</div><h3>시간이 아니라 위치 증거로 허가</h3><p>학술 MAPF는 계획대로 실행된다고 가정한다. 본 FMS는 대기 node 도착·정지, 출구 통과·차체 이탈을 <b>로봇 State로 확인해야</b> 허가·해제한다. TTL 자동 해제가 없어 지연·통신 끊김에도 겹치지 않는다.</p></div>
+      <div class="card" style="height:262px"><div class="no">02</div><h3>역할을 나눈 2단 경로계획</h3><p>FMS는 <b>어느 병목을 언제 지날지</b>만 정하고, 존 밖 세부 경로는 로봇이 자기 맵으로 A*를 돌려 정한다. FMS 계산량이 대수에 덜 민감하고, 현장마다 차선 그래프를 그리지 않는다.</p></div>
+      <div class="card" style="height:262px"><div class="no">03</div><h3>4축 상태머신</h3><p><code>state</code> · <code>sub_state</code> · <code>mode</code> · <code>paused(+출처)</code> 분리. 비상정지·일시정지가 작업을 지우지 않고, 해제하면 <b>현재 위치에서 A* 재계산 후 이어서 수행</b>.</p></div>
+    </div>
+    <svg viewBox="0 0 1144 150" style="width:100%;margin-top:22px">
+      <g font-size="14" font-weight="700" text-anchor="middle">
+        <rect x="0" y="52" width="120" height="44" rx="8" fill="#ECEEF1"/><text x="60" y="79" fill="#16202B">IDLE</text>
+        <rect x="200" y="52" width="160" height="44" rx="8" fill="#FDEEE3"/><text x="280" y="79" fill="#E8590C">BUSY/MOVING</text>
+        <rect x="450" y="2" width="160" height="40" rx="8" fill="#E3F0F5"/><text x="530" y="27" fill="#1C6E8C">BUSY/WAITING</text>
+        <rect x="450" y="106" width="160" height="40" rx="8" fill="#E3F3EA"/><text x="530" y="131" fill="#2E8B57">BUSY/ACTING</text>
+        <rect x="700" y="52" width="140" height="44" rx="8" fill="#EEE9FC"/><text x="770" y="79" fill="#6D4AE0">CHARGING</text>
+        <rect x="920" y="8" width="220" height="38" rx="8" fill="#FBE7E5"/><text x="1030" y="32" fill="#C0392B">EMERGENCY (덮어쓰기)</text>
+        <rect x="920" y="102" width="220" height="38" rx="8" fill="#FBE7E5"/><text x="1030" y="126" fill="#C0392B">ERROR (FATAL → 오더 폐기)</text>
+      </g>
+      <g stroke="#6B7280" stroke-width="1.5" fill="none"><line x1="120" y1="74" x2="200" y2="74"/><line x1="360" y1="66" x2="450" y2="24"/><line x1="360" y1="82" x2="450" y2="124"/><line x1="360" y1="74" x2="700" y2="74"/></g>
+      <g font-size="12" fill="#4B5563" text-anchor="middle"><text x="160" y="66">order</text><text x="395" y="34">released:false</text><text x="395" y="122">도착</text><text x="560" y="68">CHARGE</text></g>
+    </svg>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>13</span></div>
+</section>
+
+<!-- 15 수익성 -->
+<section class="slide">
+  <div class="eyebrow">04 수익성</div>
+  <h2>수익성 <small>(사업화 가정)</small></h2>
+  <div class="body" style="top:160px">
+    <table style="font-size:16.5px">
+      <thead><tr><th style="width:280px">모델</th><th style="width:400px">대상</th><th>수익 구조</th></tr></thead>
+      <tbody>
+        <tr><td class="k">이기종 통합 관제 SaaS</td><td>여러 제조사 로봇을 섞어 쓰는 중소 물류센터·공장</td><td>로봇 대수당 월 구독료. 설치형 대비 초기 비용 낮음</td></tr>
+        <tr><td class="k">도입 전 시뮬레이션 컨설팅</td><td>로봇 도입을 검토하는 현장</td><td>현장 맵으로 "적정 대수, 병목 위치, 예상 처리량" 보고서</td></tr>
+        <tr><td class="k">FMS 엔진 라이선스</td><td>자체 FMS가 없는 중소 로봇 제조사</td><td>배정·점유 존 엔진 라이선스 / OEM</td></tr>
+        <tr><td class="k">교육·연구용 테스트베드</td><td>대학·연구소</td><td>관제 알고리즘 비교 실험 환경 제공</td></tr>
+      </tbody>
+    </table>
+    <div class="grid g2" style="margin-top:26px;gap:26px">
+      <div class="call blue"><b>근거</b> — 로봇 하드웨어 원가 없이 소프트웨어만 판다. RaaS 확산으로 이기종 혼용 현장이 늘수록 벤더 중립 관제의 가치가 커진다.</div>
+      <div class="call red"><b>전제 조건</b> — 상용화하려면 실물 로봇 검증, VDA 5050 정식 준수, 안전 인증 검토가 필요하다 (3차 과제).</div>
+    </div>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>14</span></div>
+</section>
+
+<!-- 16 개발 범위 -->
+<section class="slide">
+  <div class="eyebrow">05 개발 범위</div>
+  <h2>개발 범위</h2>
+  <div class="body" style="top:128px">
+    <table class="xt" style="font-size:14px">
+      <thead><tr><th style="width:240px">모듈</th><th style="width:360px">세부 기능</th><th class="c" style="width:80px">현재</th><th>12/09 목표 (기능 동결)</th></tr></thead>
+      <tbody>
+        <tr><td class="k">로봇 클라이언트(C++) · 뷰어</td><td>MQTT/LWT, 오더 실행, A*, MuJoCo 물리, 위치 추정, 위치 기록</td><td class="c"><span class="tag t-done">완료</span></td><td><span class="tag t-goal">목표</span> 점진적 이상 주입 4종</td></tr>
+        <tr><td class="k">사이트/맵/로봇 · location</td><td>맵 업로드·버전·금지구역 굽기, 로봇 배정, SET_MAP</td><td class="c"><span class="tag t-done">완료</span></td><td class="dim">유지</td></tr>
+        <tr><td class="k">작업 배정 <span class="s">assign</span></td><td>경로 거리 · 잔량 · 층 환승 비용으로 후보 순위</td><td class="c"><span class="tag t-done">규칙</span></td><td><span class="tag t-goal">목표</span> 비용에 예상 대기 항 추가</td></tr>
+        <tr><td class="k">통행 허가 <span class="s">traffic</span></td><td>점유 존, 층별 정원, 위치 증거 해제, released 컷</td><td class="c"><span class="tag t-done">완료</span></td><td><span class="tag t-goal">목표</span> 대기 기록에 존 ID, 통로 선택 비용(예약 수 규칙)</td></tr>
+        <tr><td class="k">교착·정체</td><td>wait-for 사이클 감지, 장시간 정지(stall) 감지</td><td class="c"><span class="tag t-done">감지</span></td><td><span class="tag t-goal">목표</span> 자동 양보·해소 검증</td></tr>
+        <tr><td class="k">충전 · 승강기 · 자동문</td><td>자동 충전·충전소 배정, 승강기 임대, 자동문</td><td class="c"><span class="tag t-done">완료</span></td><td class="dim">유지</td></tr>
+        <tr><td class="k">이벤트 로그 · KPI · 알림</td><td><code>events.db</code>, 완료·실패·대기 집계, webhook</td><td class="c"><span class="tag t-done">완료</span></td><td><span class="tag t-goal">목표</span> 운행 ID, 존별 대기 집계</td></tr>
+        <tr><td class="k">웹 관제 화면</td><td>작업 게시판, 실시간 지도, 존 편집기, KPI</td><td class="c"><span class="tag t-done">완료</span></td><td><span class="tag t-goal">목표</span> 존별 대기·점검 후보, 비교·시연 화면</td></tr>
+        <tr><td class="k">실험 러너</td><td>시나리오 무인 실행(FMS 없이)</td><td class="c"><span class="tag t-base">부분</span></td><td><span class="tag t-goal">목표</span> FMS 연동 러너 + 운행 단위 기록 (12/04)</td></tr>
+        <tr><td class="k">AI 모듈</td><td>혼잡 예측, 배터리 예측, 이상 탐지</td><td class="c"><span class="tag t-base">계획</span></td><td><span class="tag t-must">필수</span> 혼잡 예측 연결 <span class="tag t-goal">목표</span> 배터리·이상 탐지</td></tr>
+        <tr><td class="k">MQTT 브로커 · 배포</td><td>Mosquitto (배포 환경은 추후 결정)</td><td class="c"><span class="tag t-base">개발용</span></td><td><span class="tag t-goal">목표</span> 계정 인증, 배포 환경 확정 후 배포</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>15</span></div>
+</section>
+
+<!-- 18 전체 설계 -->
+<section class="slide">
+  <div class="eyebrow">06 시스템 아키텍처</div>
+  <h2>전체 구성</h2>
+  <p class="lead">운영자는 목적지를 지정한다. FMS는 작업과 통행을 조율한다. 로봇은 실행 결과를 보고한다. <b>AI 예측은 참고만 하고 통행 허가는 FMS가 결정한다.</b></p>
+  <div class="diagram"><img src="assets/overview.svg" alt="운반 흐름과 학습 흐름 구성도"></div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>16</span></div>
+</section>
+
+<!-- 19 FMS -->
+<section class="slide">
+  <div class="eyebrow">06 시스템 아키텍처</div>
+  <h2>FMS 작업 배정 · 통행 허가</h2>
+  <p class="lead">배정은 <b>“누가 이 일을 맡을까?”</b>, 통행 허가는 <b>“지금 이 구역에 들어가도 될까?”</b>에 답한다. 기본 방식은 가장 짧은 통로를 고르고 먼저 온 로봇부터 들어가게 한다.</p>
+  <div class="diagram"><img src="assets/fms.svg" alt="FMS 내부 구성도"></div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>17</span></div>
+</section>
+
+<!-- 20 점유 존 -->
+<section class="slide">
+  <div class="eyebrow">06 시스템 아키텍처 · 핵심</div>
+  <h2>점유 존 진입·해제 절차</h2>
+  <p class="lead">시간이 지나서가 아니라 <b>로봇이 보고한 위치를 증거로</b> 허가를 내주고 회수한다.</p>
+  <div class="body" style="top:160px">
+    <svg viewBox="0 0 1144 190" style="width:100%;border:1.5px solid var(--line);border-radius:14px">
+      <rect x="230" y="22" width="700" height="40" fill="#ECEEF1"/><text x="580" y="48" text-anchor="middle" fill="#E8590C" font-weight="700" font-size="15">점유 존 · 한 번에 한 대</text>
+      <rect x="230" y="128" width="700" height="40" fill="#ECEEF1"/>
+      <line x1="40" y1="95" x2="1110" y2="95" stroke="#9AA3AD" stroke-width="2" stroke-dasharray="6 6"/>
+      <rect x="430" y="70" width="290" height="50" fill="#FDEEE3" stroke="#E8590C" stroke-width="2" stroke-dasharray="8 5"/>
+      <rect x="100" y="80" width="30" height="30" rx="6" fill="#9AA3AD"/>
+      <rect x="330" y="80" width="30" height="30" rx="6" fill="#B7791F"/><circle cx="368" cy="95" r="8" fill="#16202B"/>
+      <rect x="560" y="80" width="30" height="30" rx="6" fill="#1C6E8C"/><line x1="596" y1="95" x2="640" y2="95" stroke="#1C6E8C" stroke-width="3" marker-end="url(#ah)"/>
+      <circle cx="790" cy="95" r="8" fill="#16202B"/><rect x="806" y="80" width="30" height="30" rx="6" fill="#2E8B57"/>
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1C6E8C"/></marker></defs>
+      <g font-size="13.5" font-weight="700" text-anchor="middle">
+        <text x="115" y="150" fill="#4B5563">① 층 정원 대기</text>
+        <text x="345" y="153" fill="#B7791F">② 대기 node에서 정지</text>
+        <text x="575" y="153" fill="#1C6E8C">③ 존이 비어 출구까지 허가</text>
+        <text x="830" y="153" fill="#2E8B57">④ 출구 통과 + 차체 이탈 → 해제</text>
+        <text x="368" y="14" fill="#16202B">대기 node</text><text x="790" y="14" fill="#16202B">출구 node</text>
+      </g>
+    </svg>
+    <table class="tight" style="margin-top:16px;font-size:15px">
+      <thead><tr><th style="width:150px">단계</th><th>FMS가 확인하는 것</th><th style="width:330px">허가 범위</th></tr></thead>
+      <tbody>
+        <tr><td class="k">① 층 허가</td><td>같은 층 동시 이동 대수</td><td>정원이 차면 현재 위치에서 대기</td></tr>
+        <tr><td class="k">② 대기 지점</td><td>대기 node 예약, 주변 차체 여유</td><td>대기 node까지</td></tr>
+        <tr><td class="k">③ 진입</td><td>대기 node 도착·정지, 존과 출구 공간이 빔</td><td>출구 node까지</td></tr>
+        <tr><td class="k">④ 해제 · ⑤ 반납</td><td>출구 통과 + 차체 전체가 존을 벗어남 / 작업 종료 후 IDLE 보고</td><td>다음 구간으로 / 층 허가 반납</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot"><span class="src">양방향 통로는 방향마다 대기·출구 한 쌍을 둔다. 교착은 wait-for 그래프 사이클로 감지하고, 우선순위 낮은 로봇을 비켜 세운다.</span><span>18</span></div>
+</section>
+
+<!-- 21 시뮬레이터 -->
+<section class="slide">
+  <div class="eyebrow">06 시스템 아키텍처</div>
+  <h2>시뮬레이터 구조</h2>
+  <p class="lead">로봇마다 독립적으로 움직이고 상태를 보고한다. 실제 자세와 추정 자세를 따로 발행해 <b>교통 대기와 위치 추정 오차를 구분</b>할 수 있다.</p>
+  <div class="diagram"><img src="assets/simulator.svg" alt="로봇 시뮬레이션 프로세스 구성도"></div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>19</span></div>
+</section>
+
+<!-- 22 배포 -->
+<section class="slide">
+  <div class="eyebrow">06 시스템 아키텍처</div>
+  <h2>배포 구성 <span class="tag t-goal" style="font-size:13px;margin-left:6px">추후 결정</span></h2>
+  <p class="lead">학교 AWS 계정과 학과 GPU 서버의 <b>구체적인 사용 가능 범위와 방법은 아직 확인하지 못했다.</b> 아래는 역할 분담 예정안이며, 학과 확인 후 확정한다.</p>
+  <div class="body" style="top:196px">
+    <div class="grid g3" style="gap:22px">
+      <div class="card" style="height:300px"><div class="no">서비스 · 시연</div><h3>학교 AWS 계정</h3>
+        <p>웹 관제 화면 · FMS 서버 · MQTT 브로커, 시연용 로봇 몇 대 상시 구동</p>
+        <p style="font-size:14.5px;margin-top:14px"><b style="color:var(--text)">확인할 것</b><br>인스턴스 사양·개수 · 외부 포트 개방 · 스토리지 · AI 기능 사용 가능 여부</p></div>
+      <div class="card" style="height:300px"><div class="no">AI 학습 · 추론</div><h3>학과 GPU 서버</h3>
+        <p>운행 기록으로 혼잡 예측 · 배터리 예측 · 이상 탐지 모델 학습</p>
+        <p style="font-size:14.5px;margin-top:14px"><b style="color:var(--text)">확인할 것</b><br>사용 가능 시점 · 데이터 반입 방법 · 허용 용도 · 학습 결과 반출 방법</p></div>
+      <div class="card" style="height:300px"><div class="no">성능 실험</div><h3>팀원 로컬 PC</h3>
+        <p>로봇 10대 비교 실험 · AI 적용 실험. 실시간 측정이라 사양이 일정한 PC에서 실행</p>
+        <p style="font-size:14.5px;margin-top:14px"><b style="color:var(--text)">대체안</b><br>서버 확인이 늦어지면 학습도 로컬 · Colab에서 소형 모델로 진행</p></div>
+    </div>
+    <div class="call orange" style="margin-top:24px">배포 방식은 학과 확인 후 결정한다. 어느 환경이든 FMS와 로봇은 같은 MQTT 프로토콜로 동작하므로 <b>개발과 실험은 로컬에서 먼저 진행</b>하고, 확정된 환경에 옮긴다.</div>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>20</span></div>
+</section>
+
+<!-- 23 시연 개요 -->
+<section class="slide">
+  <div class="eyebrow">07 서비스 시나리오 · 시연</div>
+  <h2>시연 개요 <span class="tag t-live" style="font-size:14px;margin-left:8px">LIVE 시연</span></h2>
+  <p class="lead">같은 지도·같은 로봇 10대·같은 작업으로 시작하고 <b>관제 방식만</b> 바꾼다. 개별 주행에서 시작해, 통행 순서를 조율하고, 예상 대기에 따라 경로를 나눈다.</p>
+  <div class="body" style="top:200px">
+    <div class="grid g3" style="gap:22px">
+      <div class="box" style="padding:24px;height:236px"><span class="tag t-opt">1단계</span><h3 style="font-size:22px;margin-top:12px">로봇 자체 내비게이션</h3><p style="font-size:16px;line-height:1.7">각 로봇이 가까운 통로를 고른다. 양쪽에서 마주친 로봇들이 멈추고 뒤에 대기열이 생긴다.</p></div>
+      <div class="box" style="padding:24px;height:236px"><span class="tag t-opt">2단계</span><h3 style="font-size:22px;margin-top:12px">규칙 기반 FMS</h3><p style="font-size:16px;line-height:1.7">주 통로 양쪽에 5대씩 줄을 선다. FMS가 점유 존을 확인해 양쪽 선두를 번갈아 통과시킨다.</p></div>
+      <div class="card plan" style="padding:24px;height:236px"><span class="tag t-goal">3단계 · 적용 계획</span><h3 style="font-size:22px;margin-top:12px">혼잡 예측을 활용한 FMS</h3><p style="font-size:16px;line-height:1.7">2단계 운행 기록으로 학습한 모델이 대기시간을 예측한다. 양쪽 대기열 뒤에서 2대씩 우회하는 장면을 보여준다.</p></div>
+    </div>
+    <p class="note" style="margin-top:18px;font-size:14.5px">시연 화면은 발표용 동작 예시다. 3단계는 모델 도입 후 기대 동작이며, 성능 수치는 11장의 실험으로 별도 측정한다.</p>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>21</span></div>
+</section>
+
+<!-- 24 1단계 -->
+<section class="slide">
+  <div class="eyebrow">07 시연 · 1단계 로봇 자체 내비게이션</div>
+  <h2>1단계 · 개별 내비게이션</h2>
+  <p class="lead">각 로봇이 직접 받은 목적지까지 경로를 계획하고, 센서로 앞의 로봇을 감지하면 멈춘다.</p>
+  <div class="fleet-wrap">
+    <figure data-fleet-stage="1"><svg viewBox="0 0 1100 510"></svg>
+      <div class="fleet-key"><span><i style="background:#1C6E8C"></i>이동</span><span><i style="background:#B7791F"></i>후속 대기</span><span><i style="background:#C0392B"></i>마주보고 정지</span></div>
+      <div class="fleet-ctl"><button data-play>재생</button><button data-reset>처음으로</button><input type="range" step="0.01"><output></output></div></figure>
+    <div class="fleet-side">
+      <section><h3>운행 방식</h3><p>시나리오 러너가 로봇 10대에 목적지를 직접 전달한다. 각 로봇은 자체 경로 계획과 장애물 회피만 쓴다.</p></section>
+      <section><h3>관찰 지점</h3><p>주 통로에서 03번과 08번이 후진을 반복하고 후속 6대가 대기한다. 05번·10번은 가까운 우회 통로를 골랐지만 그곳에서도 마주친다.</p></section>
+      <section><h3>비교 기록</h3><p>위치와 정지 이력으로 병목 대기와 교착 후보를 남긴다. 이후 비교의 출발선이다.</p></section>
+    </div>
+  </div>
+  <div class="foot"><span>발표용 동작 예시 · 실험 성능은 별도 측정</span><span>22</span></div>
+</section>
+
+<!-- 25 2단계 -->
+<section class="slide">
+  <div class="eyebrow">07 시연 · 2단계 규칙 기반 FMS</div>
+  <h2>2단계 · 규칙 기반 FMS</h2>
+  <p class="lead">서쪽과 동쪽에서 5대씩 줄을 선 뒤, 양쪽 선두가 번갈아 한 대씩 주 통로를 통과한다.</p>
+  <div class="fleet-wrap">
+    <figure data-fleet-stage="2"><svg viewBox="0 0 1100 510"></svg>
+      <div class="fleet-key"><span><i style="background:#1C6E8C"></i>이동</span><span><i style="background:#B7791F"></i>허가 대기</span><span><i style="background:#E3F0F5;border:1.5px dashed #1C6E8C"></i>점유 존</span></div>
+      <div class="fleet-ctl"><button data-play>재생</button><button data-reset>처음으로</button><input type="range" step="0.01"><output></output></div></figure>
+    <div class="fleet-side">
+      <section><h3>통행 허가</h3><p>통로와 통과 후 빠져나갈 공간이 비면 한 대씩 보낸다. 차체 전체가 점유 존을 벗어나면 다음 순서로 넘어간다.</p></section>
+      <section><h3>달라진 점</h3><p>대기는 여전히 생기지만 통로 한가운데서 마주치지 않고, 지정된 대기 위치에서 차례를 기다린다.</p></section>
+      <section><h3>비교 기준선</h3><p>성능 실험에서는 예약 수로 대기를 추정하는 규칙에도 같은 우회 통로를 준다.</p></section>
+    </div>
+  </div>
+  <div class="foot"><span>발표용 동작 예시 · 실험 성능은 별도 측정</span><span>23</span></div>
+</section>
+
+<!-- 26 3단계 -->
+<section class="slide">
+  <div class="eyebrow">07 시연 · 3단계 혼잡 예측 적용 계획</div>
+  <h2>3단계 · 혼잡 예측 FMS</h2>
+  <p class="lead">2단계 운행 기록으로 구역별 대기를 학습하고, 경로의 이동시간과 예상 대기시간을 합쳐 비교한다.</p>
+  <div class="fleet-wrap">
+    <figure data-fleet-stage="3"><svg viewBox="0 0 1100 510"></svg>
+      <div class="fleet-key"><span><i style="background:#1C6E8C"></i>주 경로 이동</span><span><i style="background:#B7791F"></i>허가 대기</span><span><i style="background:#2E8B57"></i>우회 이동</span><span><i style="background:#E3F0F5;border:1.5px dashed #1C6E8C"></i>점유 존</span></div>
+      <div class="fleet-ctl"><button data-play>재생</button><button data-reset>처음으로</button><input type="range" step="0.01"><output></output></div></figure>
+    <div class="fleet-side">
+      <section><h3>경로 분산</h3><p>양쪽 대기열 뒤에서 두 대씩 빠져나와 우회 통로 앞에 따로 선다. 통과 순서 05 → 10 → 04 → 09번.</p></section>
+      <section><h3>검증 방법</h3><p>학습에 쓰지 않은 같은 주문에서 경로 후보와 진입 규칙을 맞추고 대기 추정 방식만 바꾼다.</p></section>
+      <section class="goal"><h3>병목 대기시간 감소</h3><p>규칙 기반 FMS 대비 목표 · 모델 구현 후 검증</p></section>
+    </div>
+  </div>
+  <div class="foot"><span>발표용 동작 예시 · 번호와 우회 순서는 설명을 위해 미리 정함</span><span>24</span></div>
+</section>
+
+<!-- 27 시나리오 -->
+<section class="slide">
+  <div class="eyebrow">07 서비스 시나리오</div>
+  <h2>서비스 시나리오</h2>
+  <div class="body" style="top:136px">
+    <table class="tight" style="font-size:15px">
+      <thead><tr><th style="width:210px">시나리오</th><th>흐름</th><th class="c" style="width:90px">상태</th></tr></thead>
+      <tbody>
+        <tr><td class="k">S1 사이트 구축</td><td>사이트 생성 → 층별 맵 업로드(검증·굽기·버전) → location 지정 → 로봇 등록·맵 배정 → SET_MAP 동기화</td><td class="c"><span class="tag t-done">완료</span></td></tr>
+        <tr><td class="k">S2 운반 요청 → 완료</td><td>"입고-01 → 출고-03" 등록 → 후보 순위로 배정 → 허가 구간까지 released → 이동·대기 반복 → 완료, 웹 실시간 갱신</td><td class="c"><span class="tag t-done">완료</span></td></tr>
+        <tr><td class="k">S3 통로 마주침</td><td>001번이 존 점유 중 002번은 대기 node에서 WAITING → 001번이 차체까지 빠지면 출구까지 허가</td><td class="c"><span class="tag t-done">완료</span></td></tr>
+        <tr><td class="k">S4 교착 해소</td><td>wait-for 그래프 사이클 감지 → 우선순위 낮은 로봇을 회피 위치로</td><td class="c"><span class="tag t-goal">검증</span></td></tr>
+        <tr><td class="k">S5 장애 → 재배정</td><td>kill·FATAL → LWT / 3초 STALE → job failed → 점유 해제 후 재배정</td><td class="c"><span class="tag t-goal">검증</span></td></tr>
+        <tr><td class="k">S6 정지 후 재개</td><td>e-stop·PAUSE 해제 시 현재 위치에서 A* 재계산, 다음 노드부터 이어서</td><td class="c"><span class="tag t-done">완료</span></td></tr>
+        <tr><td class="k">S7 자동 충전</td><td>임계치 아래면 배정 제외 → 빈 충전소로 charge job. 배터리 예측으로 시점 결정</td><td class="c"><span class="tag t-goal">고도화</span></td></tr>
+        <tr class="hl"><td class="k">S8 예측 통로 선택</td><td>주 통로 예상 대기 + 이동 vs 우회 이동 비교 → 짧은 쪽 선택, 진입 허가는 그대로 FMS (시연 3단계)</td><td class="c"><span class="tag t-goal">신규</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>25</span></div>
+</section>
+
+<!-- 28 개발 전략 -->
+<section class="slide">
+  <div class="eyebrow">08 개발 전략</div>
+  <h2>개발 전략</h2>
+  <div class="body" style="top:146px">
+    <div class="grid" style="grid-template-columns:repeat(5,1fr);gap:16px">
+      <div class="card" style="height:210px;padding:20px"><div class="no">01</div><h3 style="font-size:18px">규칙 기반 먼저</h3><p style="font-size:14.5px">"AI를 썼다"가 아니라 <b>"예약 수 규칙 대비 N% 개선"</b>. 거리 최단과 규칙이 기준선</p></div>
+      <div class="card" style="height:210px;padding:20px"><div class="no">02</div><h3 style="font-size:18px">계약 우선</h3><p style="font-size:14.5px"><code>common/schemas.py</code>를 고정, 각 레포가 계약만 보고 독립 개발</p></div>
+      <div class="card" style="height:210px;padding:20px"><div class="no">03</div><h3 style="font-size:18px">교체 가능한 정책</h3><p style="font-size:14.5px">통로 선택 비용을 정책 객체로 → <b>설정만 바꿔</b> 거리·규칙·AI 비교</p></div>
+      <div class="card" style="height:210px;padding:20px"><div class="no">04</div><h3 style="font-size:18px">안전한 대체</h3><p style="font-size:14.5px">모델이 없거나 추론 실패 시 규칙 값을 돌려준다. AI 장애가 관제 장애가 되지 않게</p></div>
+      <div class="card" style="height:210px;padding:20px"><div class="no">05</div><h3 style="font-size:18px">재현성</h3><p style="font-size:14.5px">운행마다 지도·대수·주문·seed·커밋 해시 저장, 학습/평가 운행 분리</p></div>
+    </div>
+    <table class="tight" style="margin-top:22px;font-size:14.5px">
+      <thead><tr><th style="width:290px">모듈</th><th>이번 개발에서 바꾸는 것</th><th style="width:130px">담당</th></tr></thead>
+      <tbody>
+        <tr><td><code>traffic.py</code> · <code>assign.py</code></td><td>대기 기록 존 ID, 통로 선택·배정 비용에 예상 대기 항 (거리 → 규칙 → AI)</td><td>김민준 · 박시현</td></tr>
+        <tr><td><code>ai_adapter</code> · <code>ai/</code></td><td>운행 단위 데이터셋, 모델 학습·평가, 추론 인터페이스(실패 시 규칙)</td><td>최민석</td></tr>
+        <tr><td>실험 러너 · 시뮬레이터</td><td>FMS 연동 무인 반복 실행, 이상 주입 4종, 운행 ID</td><td>김대환</td></tr>
+        <tr><td>웹 관제 <code>static/</code></td><td>존별 대기·점검 후보·비교·시연 화면</td><td>안태현</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>26</span></div>
+</section>
+
+<!-- 29 AI 3종 -->
+<section class="slide">
+  <div class="eyebrow">08 AI 모듈</div>
+  <h2>AI 모듈 구성</h2>
+  <p class="lead">혼잡 예측은 배차와 통로 선택에, 배터리 예측은 충전 후보에, 이상 탐지는 점검 후보에 들어간다. <b>통행 허가와 안전 규칙은 바뀌지 않는다.</b></p>
+  <div class="diagram"><img src="assets/ai.svg" alt="AI 모델 3종 입력·출력·적용·지표"></div>
+  <div class="foot"><span class="src"><span class="tag t-must">필수</span> 혼잡 예측 · <span class="tag t-goal">목표</span> 배터리 예측, 이상 탐지 · 학습은 학과 GPU 서버, FMS 연결은 <code>ai_adapter</code></span><span>27</span></div>
+</section>
+
+<!-- 30 혼잡 예측 -->
+<section class="slide">
+  <div class="eyebrow">08 AI 모듈 · 혼잡 예측</div>
+  <h2>혼잡 예측</h2>
+  <div class="body" style="top:132px;display:grid;grid-template-columns:500px 1fr;gap:30px">
+    <div>
+      <table class="tight" style="font-size:14.5px">
+        <tbody>
+          <tr><td class="k" style="width:90px">예측 단위</td><td>점유 존(병목) 하나 × 배정 시점</td></tr>
+          <tr><td class="k">입력</td><td>최근 몇 분의 존 진입 대수 · 현재 대기열 · 이미 예약된 통과 수 · 평균 통과 시간 · 주문 밀도 <span class="s">(모두 배정 시점에 알던 값)</span></td></tr>
+          <tr><td class="k">정답</td><td>그 로봇이 그 존 입구에서 실제로 기다린 시간</td></tr>
+        </tbody>
+      </table>
+      <div style="font-size:14px;font-weight:700;color:var(--faint);margin-top:16px">모델 순서 · 단순한 것부터</div>
+      <div class="flow" style="margin-top:8px">
+        <div class="st" style="padding:12px 14px;background:#fff;border:1.5px solid var(--line)"><h4 style="font-size:15px">① 규칙</h4><p style="font-size:13px;margin-top:4px">예약 수 × 평균 통과 시간</p></div><div class="ar" style="width:24px">→</div>
+        <div class="st" style="padding:12px 14px;background:#fff;border:1.5px solid var(--line)"><h4 style="font-size:15px">② 회귀 트리</h4><p style="font-size:13px;margin-top:4px">gradient boosting</p></div><div class="ar" style="width:24px">→</div>
+        <div class="st plan" style="padding:12px 14px"><h4 style="font-size:15px" class="or">③ 시계열</h4><p style="font-size:13px;margin-top:4px">LSTM 등 · 데이터 충분 시</p></div>
+      </div>
+      <div class="call red" style="margin-top:16px;font-size:14.5px"><b>미래 정보 누출 주의</b> — 배정 뒤에 생긴 정보가 입력에 섞이면 평가가 부풀려진다. 입력은 배정 순간의 스냅샷으로만 만든다.</div>
+    </div>
+    <div>
+      <div class="box" style="padding:18px 22px">
+        <div style="font-size:16px;font-weight:700">① 누구에게 맡길까 <span class="dim" style="font-size:13px;font-weight:500">· 4장의 A와 B</span></div>
+        <div style="display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;margin-top:12px;font-size:13px;font-weight:700">
+          <b class="bl" style="font-size:18px">A</b><div style="display:flex"><div style="width:28%;background:var(--blue);color:#fff;padding:6px 8px;border-radius:4px 0 0 4px">이동 (짧다)</div><div style="width:50%;background:var(--b-orange);border:1.5px dashed var(--orange);color:var(--orange);padding:5px 8px">통로 예상 대기 (길다)</div></div>
+          <b class="gr" style="font-size:18px">B</b><div style="display:flex"><div style="width:64%;background:var(--green);color:#fff;padding:6px 8px;border-radius:4px">이동 (길다 · 통로 우회)</div></div>
+        </div>
+        <p style="font-size:14px;color:var(--sub);margin-top:10px">거리 기준이면 A, <b>예상 소요 시간 기준이면 B</b></p>
+      </div>
+      <div class="box" style="padding:18px 22px;margin-top:14px">
+        <div style="font-size:16px;font-weight:700">② 어느 통로로 보낼까 <span class="dim" style="font-size:13px;font-weight:500">· 같은 목적지, 통로 두 개</span></div>
+        <div style="display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;margin-top:12px;font-size:13px;font-weight:700">
+          <span class="bl">통로 1</span><div style="display:flex;align-items:center"><div style="width:34%;background:var(--blue);color:#fff;padding:6px 8px;border-radius:4px 0 0 4px">이동</div><div style="width:40%;background:var(--b-orange);border:1.5px dashed var(--orange);color:var(--orange);padding:5px 8px">예상 대기 (예약 2건)</div><span class="dim" style="margin-left:8px">더 늦음</span></div>
+          <span class="gr">통로 2</span><div style="display:flex;align-items:center"><div style="width:62%;background:var(--green);color:#fff;padding:6px 8px;border-radius:4px">이동 (우회)</div><span class="gr" style="margin-left:8px">선택</span></div>
+        </div>
+      </div>
+      <div class="grid g3" style="gap:10px;margin-top:14px">
+        <div class="card" style="padding:12px 14px"><b style="font-size:14px">무조건 피하지 않는다</b><p style="font-size:12.5px;margin-top:4px;line-height:1.5">곧 비는 통로를 두고 먼 길로 돌지 않도록</p></div>
+        <div class="card" style="padding:12px 14px"><b style="font-size:14px">예약된 통과까지 센다</b><p style="font-size:12.5px;margin-top:4px;line-height:1.5">여러 대가 같은 우회로로 몰리지 않게</p></div>
+        <div class="card" style="padding:12px 14px"><b style="font-size:14px">허가는 FMS가 그대로</b><p style="font-size:12.5px;margin-top:4px;line-height:1.5">진입 허가는 그 시점 점유로 판단</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>예시 · 막대 길이는 설명용</span><span>28</span></div>
+</section>
+
+<!-- 31 배터리·이상 -->
+<section class="slide">
+  <div class="eyebrow">08 AI 모듈 · 배터리 예측 · 이상 탐지</div>
+  <h2>배터리 예측 · 이상 탐지</h2>
+  <div class="body" style="top:140px;display:grid;grid-template-columns:1fr 1fr;gap:28px">
+    <div class="box" style="padding:22px 24px;height:470px">
+      <div style="font-size:19px;font-weight:700">배터리 — 잔량이 같은 두 로봇</div>
+      <p style="font-size:14.5px;color:var(--sub);margin-top:6px">현재 잔량 · 최근 소모 속도 · 예정 거리 → <b class="or">작업 후 예상 잔량</b> → 배정 또는 충전 후보</p>
+      <svg viewBox="0 0 520 190" style="width:100%;margin-top:16px">
+        <g font-size="14" font-weight="700"><text x="0" y="52" fill="#1C6E8C">로봇 1</text><text x="0" y="142" fill="#E8590C">로봇 2</text></g>
+        <rect x="70" y="30" width="110" height="36" rx="5" fill="none" stroke="#16202B" stroke-width="2.5"/><rect x="76" y="36" width="64" height="24" fill="#1C6E8C"/><rect x="180" y="40" width="6" height="16" fill="#16202B"/>
+        <rect x="70" y="120" width="110" height="36" rx="5" fill="none" stroke="#16202B" stroke-width="2.5"/><rect x="76" y="126" width="64" height="24" fill="#1C6E8C"/><rect x="180" y="130" width="6" height="16" fill="#16202B"/>
+        <line x1="200" y1="48" x2="340" y2="48" stroke="#1C6E8C" stroke-width="2.5"/><text x="270" y="38" text-anchor="middle" font-size="12.5" fill="#1C6E8C">바로 옆 포장대</text>
+        <line x1="200" y1="138" x2="340" y2="138" stroke="#E8590C" stroke-width="2.5" stroke-dasharray="7 5"/><text x="270" y="128" text-anchor="middle" font-size="12.5" fill="#E8590C">창고 반대편 왕복</text>
+        <rect x="360" y="30" width="110" height="36" rx="5" fill="none" stroke="#16202B" stroke-width="2.5"/><rect x="366" y="36" width="56" height="24" fill="#1C6E8C"/><rect x="470" y="40" width="6" height="16" fill="#16202B"/>
+        <rect x="360" y="120" width="110" height="36" rx="5" fill="none" stroke="#16202B" stroke-width="2.5"/><rect x="366" y="126" width="16" height="24" fill="#E8590C"/><rect x="470" y="130" width="6" height="16" fill="#16202B"/>
+        <line x1="392" y1="16" x2="392" y2="170" stroke="#E8590C" stroke-width="1.5" stroke-dasharray="4 3"/><text x="392" y="186" text-anchor="middle" font-size="12" fill="#E8590C" font-weight="700">충전 기준</text>
+      </svg>
+      <div class="card" style="margin-top:14px;padding:14px 18px"><p style="margin-top:0;font-size:14.5px"><b>너무 늦은 충전</b> → 작업 중 저전력 · <b>너무 이른 충전</b> → 일할 로봇 감소. 배정 시점에 완료 후 잔량을 예측하고 실제 완료 시 잔량과 비교한다.</p></div>
+    </div>
+    <div class="box" style="padding:22px 24px;height:470px">
+      <div style="font-size:19px;font-weight:700">이상 탐지 — 지도에서는 둘 다 멈춘 점 하나</div>
+      <p style="font-size:14.5px;color:var(--sub);margin-top:6px">정지 시간만 보면 교통 규칙을 지킨 로봇에도 경보가 울린다.</p>
+      <table class="tight" style="margin-top:16px;font-size:14.5px">
+        <thead><tr><th></th><th>정상 대기</th><th style="background:var(--orange)">점검 후보</th></tr></thead>
+        <tbody>
+          <tr><td class="k">위치 변화</td><td>없음</td><td>없음</td></tr>
+          <tr><td class="k">통행 허가</td><td class="bl"><b>아직 받지 못함</b></td><td class="or"><b>받음</b></td></tr>
+          <tr><td class="k">작업 진행</td><td>대기 node에서 정지</td><td>허가 후에도 그대로</td></tr>
+        </tbody>
+      </table>
+      <ul class="bul" style="margin-top:14px;font-size:14.5px">
+        <li>기준선: FMS가 기록하는 장시간 정지(<code>traffic.stall</code>)</li>
+        <li>정답 시각: 시뮬레이터 이상 주입 4종 (허가 후 정지 · 속도 저하 · 배터리 급소모 · 위치 튐)</li>
+        <li>모델: Autoencoder 재구성 오차 → 웹에 점검 후보와 근거 표시</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>비교 지표 · 잔량 오차, 작업 중 저전력 횟수, 완료 건수 / 탐지율, 오경보, 탐지 지연</span><span>29</span></div>
+</section>
+
+<!-- 33 R&R -->
+<section class="slide">
+  <div class="eyebrow">09 구성원 R&amp;R</div>
+  <h2>구성원 R&amp;R</h2>
+  <div class="body" style="top:132px">
+    <table>
+      <thead><tr><th style="width:240px">역할</th><th style="width:100px">담당자</th><th style="width:440px">주 담당</th><th>부 담당 / 산출물</th></tr></thead>
+      <tbody>
+        <tr><td class="k">PM / 로봇 클라이언트 · QA</td><td>김대환</td><td>로봇 클라이언트·시뮬레이터, 이상 주입 4종, FMS 연동 실험 러너</td><td>진도표·팀장 발표, 검증·연동시험, 코드 리뷰</td></tr>
+        <tr><td class="k">FMS 코어 (경로 · 트래픽 제어)</td><td>김민준</td><td>점유 존 통행 허가·교착 해소, 대기 기록 존 ID, 통로 선택 비용(<code>traffic.py</code>)</td><td>스키마 동기화, pytest</td></tr>
+        <tr><td class="k">FMS 로직 (미션 · 할당 · 재고)</td><td>박시현</td><td>미션 관리, 배정 비용에 예상 대기 반영(<code>assign.py</code>), 충전 후보 연동</td><td>REST API, 배정·충전 시험</td></tr>
+        <tr><td class="k">AI / 데이터 인프라</td><td>최민석</td><td><b class="or">AI 혼잡 예측 · 배터리 예측 · 이상 탐지</b>, <code>ai_adapter</code></td><td>운행 단위 데이터셋 파이프라인, 실험 분석, 배포</td></tr>
+        <tr><td class="k">웹 (프론트 + 웹 API) / LLM</td><td>안태현</td><td>웹 관제 화면(존별 대기·대기 이유·점검 후보·비교), 웹 API</td><td>평가발표회 시연 화면</td></tr>
+      </tbody>
+    </table>
+    <div class="grid g2" style="margin-top:22px;gap:26px">
+      <div class="call orange">AI 3종과 데이터 파이프라인은 최민석이 전담한다. 학습 데이터는 김대환의 실험 러너가 만들고, 추론 결과는 <code>ai_adapter</code>를 통해 김민준(통로 선택)·박시현(배정·충전)이 받아 쓴다.</div>
+      <div class="call blue"><b>협업 규칙</b> — GitHub org <code>GC-WAYPOINT</code>, 기능 브랜치 → PR → 1인 이상 리뷰 후 머지. 개발 기간(12/02~09)은 <b>매일</b> 짧은 점검.</div>
+    </div>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>30</span></div>
+</section>
+
+<!-- 34 일정 -->
+<section class="slide">
+  <div class="eyebrow">10 개발 일정</div>
+  <h2>개발 일정<small>2026.11.24(화) ~ 12.18(금)</small></h2>
+  <div class="body" style="top:132px;display:grid;grid-template-columns:1fr 372px;gap:28px">
+    <div>
+      <table class="tight" style="font-size:14.5px">
+        <thead><tr><th style="width:96px">주차</th><th style="width:96px">기간</th><th>핵심</th><th style="width:118px">산출물</th></tr></thead>
+        <tbody>
+          <tr><td class="k">W1<br>제안·설계</td><td>11/24 ~ 11/27</td><td>제안서 발표 1·2(11/25·26), 설계서 발표 1(11/27)<br><span class="s">선행: 운행 ID·존 ID 기록, baseline 로그 수집, 러너 골격</span></td><td>제안서 v1.x<br>설계서 v1.0</td></tr>
+          <tr><td class="k">W2<br>확정·착수</td><td>11/30 ~ 12/04</td><td>설계서 발표 2(11/30), 확정(12/01)<br>FMS 연동 러너·데이터셋(12/02) → 예약 수 규칙·혼잡 v1(12/04)</td><td>진도표<br>v0.3 · v0.4 · v0.5</td></tr>
+          <tr class="hot"><td class="k">W3<br>구현·검증</td><td class="r">12/07 ~ 12/11</td><td>AI 연결·이상 주입·배터리·웹 화면(12/07~08) → <b>기능 동결(12/09)</b><br>검증·성능·연동시험 + 본 실험 야간 실행(12/10~11)</td><td>진도표<br>v0.7 · v0.9 · v1.0<br>상호평가서</td></tr>
+          <tr><td class="k">W4<br>발표·제출</td><td>12/14 ~ 12/18</td><td>최종 리허설(12/14), 완료보고서·발표자료(12/15), <b>평가발표회(12/16)</b>, 보완(12/17), 산출물 제출(12/18)</td><td>완료보고서<br>발표자료(ppt)</td></tr>
+        </tbody>
+      </table>
+      <div class="call red" style="margin-top:14px;font-size:15px"><b>일정이 성립하는 조건</b> — 공식 개발이 6일뿐이라 11/24 ~ 12/01에 데이터 수집과 러너 골격을 먼저 만든다. 관제 기반이 이미 구현돼 있어 개발 기간은 AI·실험에 쓴다.</div>
+    </div>
+    <div>
+      <div style="font-size:19px;font-weight:800;margin-bottom:12px">팀장 발표 · 마일스톤</div>
+      <div class="ms">
+        <div><b class="d">12/02</b><span><b>v0.3</b> FMS 연동 러너로 1·2단계 무인 반복 운행</span></div>
+        <div class="key"><b class="d">12/04</b><span><b>v0.5</b> 예약 수 규칙 + 혼잡 예측 v1<br><span style="color:var(--sub);font-size:13px">중간 점검 — 미달 시 범위 축소 발동</span></span></div>
+        <div class="key"><b class="d">12/09</b><span><b>v1.0 기능 동결</b> — AI 연결, 3단계 운행</span></div>
+        <div><b class="d">12/11</b><span>검증 완료 · 본 실험 결과 · 상호평가서</span></div>
+        <div><b class="d">12/14</b><span>최종 리허설 (시연 포함)</span></div>
+        <div class="final"><b class="d">12/16</b><span><b>평가발표회</b> · 발표 &amp; 시연</span></div>
+        <div><b class="d">12/18</b><span>개발산출물 제출 (학과 서버 &amp; 담당교수)</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>31</span></div>
+</section>
+
+<!-- 35 간트 -->
+<section class="slide">
+  <div class="eyebrow">10 개발 일정</div>
+  <h2 style="top:60px">모듈별 일정</h2>
+  <div class="gantt" id="gantt"></div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>32</span></div>
+</section>
+
+<!-- 36 성능 지표 -->
+<section class="slide">
+  <div class="eyebrow">11 개발 결과 지표</div>
+  <h2>성능 · AI 지표</h2>
+  <div class="body" style="top:136px">
+    <div class="grid g4" style="gap:20px">
+      <div class="card stat" style="height:178px"><b>0회</b><p>허가 없는 존 진입·로봇 겹침 · 점유 존 관제 시 (2·3단계)</p></div>
+      <div class="card stat" style="height:178px"><b>≤30초</b><p>교착 해소 시간 · 미해소 0회</p></div>
+      <div class="card stat" style="height:178px"><b>−10%</b><p>병목 대기시간 · AI 예측 vs 예약 수 규칙 (10대)</p></div>
+      <div class="card stat" style="height:178px"><b>+15%</b><p>시간당 완료 건수 · 규칙 기반 FMS vs 개별 주행 (10대)</p></div>
+    </div>
+    <table class="tight" style="margin-top:18px;font-size:14.5px">
+      <thead><tr><th style="width:190px">AI 지표</th><th style="width:330px">정의</th><th style="width:270px">목표</th><th>측정</th></tr></thead>
+      <tbody>
+        <tr><td class="k">혼잡 예측 정확도</td><td>존 입구 예상 대기 vs 실제 대기 MAE</td><td>예약 수 규칙 대비 <b>20% 이상 낮음</b></td><td>평가용 운행(seed 분리)</td></tr>
+        <tr><td class="k">혼잡 예측 적용 효과</td><td>병목 대기 · 시간당 완료 · 교착·실패 증감</td><td>대기 <b>−10%</b>, 완료 감소·교착 증가 없음</td><td>조건 ③ vs ④</td></tr>
+        <tr><td class="k">배터리 예측</td><td>작업 후 잔량 오차 / 작업 중 저전력 횟수</td><td>MAE <b>5%p 이하</b> / 임계값 방식 대비 감소</td><td>평가용 운행</td></tr>
+        <tr><td class="k">이상 탐지</td><td>탐지율 / 오경보율 / 탐지 지연</td><td><b>≥90% / ≤5% / 60초 이내</b></td><td>이상 주입 시나리오</td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin-top:10px">※ 목표 수치는 실험 전 가정치. 12/04 중간 점검(v0.5)의 예비 실험으로 조정. 그 밖에 배정 대기, 가동률, 주행 거리, 대수별 확장성도 측정</p>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>33</span></div>
+</section>
+
+<!-- 37 신뢰성 -->
+<section class="slide">
+  <div class="eyebrow">11 개발 결과 지표</div>
+  <h2>신뢰성 · 시스템 지표</h2>
+  <div class="body" style="top:134px">
+    <table class="tight" style="font-size:15px">
+      <thead><tr><th style="width:190px">지표</th><th style="width:340px">정의</th><th style="width:300px">목표</th><th>측정 방법</th></tr></thead>
+      <tbody>
+        <tr><td>상태 반영 지연</td><td>로봇 state 발행 → 웹 표시</td><td>p95 <b>500ms 이하</b> (LAN, 10대)</td><td>timestamp vs 수신 시각</td></tr>
+        <tr><td>오더 전달 지연</td><td>FMS 발행 → 로봇 수신</td><td>p95 <b>200ms 이하</b> (LAN)</td><td>로봇 로그 타임스탬프</td></tr>
+        <tr><td>메시지 처리량</td><td>10대 × 5Hz (20대 시연 시 100 msg/s)</td><td>유실·적체 없음</td><td>브로커/FMS 수신 카운트</td></tr>
+        <tr><td>장애 감지 · 재배정</td><td>로봇 kill → 비정상 판정 → 대체 로봇 오더</td><td>단절 <b>3초</b> 판정, 재배정 <b>5초 이내</b></td><td>장애 주입 시험</td></tr>
+        <tr><td>재시작 복구</td><td>FMS 재시작 후 작업·점유 상태 복원</td><td><b>100%</b></td><td>재시작 시험</td></tr>
+        <tr><td>장기 안정성</td><td>10대 연속 구동</td><td>12시간 크래시 0, 메모리 증가 추세 없음</td><td>12/10 야간 구동</td></tr>
+        <tr><td>안전 측 실패</td><td>오더 메시지 유실 시 동작</td><td>통행권 밖 진입 <b>0회</b></td><td>메시지 드롭 주입</td></tr>
+        <tr><td>테스트</td><td>pytest, 핵심 모듈 커버리지</td><td>통과 100%, 커버리지 <b>80% 이상</b></td><td><code>pytest --cov</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>34</span></div>
+</section>
+
+<!-- 38 평가 방안 -->
+<section class="slide">
+  <div class="eyebrow">11 평가 방안</div>
+  <h2>평가 방안</h2>
+  <div class="body" style="top:140px;display:grid;grid-template-columns:640px 1fr;gap:34px">
+    <div>
+      <table class="tight" style="font-size:14.5px">
+        <thead><tr><th style="width:70px">조건</th><th>관제 방식</th><th>통로 선택</th><th class="c" style="width:70px">시연</th></tr></thead>
+        <tbody>
+          <tr><td>①</td><td>개별 내비게이션 (FMS 통행 제어 없음)</td><td>로봇이 가까운 통로</td><td class="c">1단계</td></tr>
+          <tr><td>②</td><td>규칙 기반 FMS (점유 존)</td><td>거리 최단</td><td class="c">2단계</td></tr>
+          <tr><td>③</td><td>규칙 기반 FMS + 예약 수 규칙</td><td>예약 수 × 평균 통과 시간</td><td class="c">—</td></tr>
+          <tr class="hl"><td>④</td><td>혼잡 예측 FMS</td><td>AI 예상 대기 + 이동</td><td class="c">3단계</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:14px;color:var(--sub);margin-top:8px">① vs ② = 통행 허가의 효과 · ③ vs ④ = AI 예측의 효과 (같은 우회 선택지)</p>
+      <table class="tight" style="margin-top:14px;font-size:14.5px">
+        <thead><tr><th style="width:110px">요인</th><th>수준</th><th class="c" style="width:50px">수</th></tr></thead>
+        <tbody>
+          <tr><td class="k">관제 방식</td><td>① ~ ④</td><td class="c">4</td></tr>
+          <tr><td class="k">로봇 수</td><td>2 · 5 · 10대 (20대는 ④ 규모 시연)</td><td class="c">3</td></tr>
+          <tr><td class="k">주문 패턴</td><td>한산(띄엄띄엄) · 붐빔(같은 통로로 몰림)</td><td class="c">2</td></tr>
+          <tr><td class="k">반복</td><td>seed 3개, 학습용 seed와 평가용 seed 분리</td><td class="c">3</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="padding:20px 24px;background:var(--b-blue)"><div style="font-size:30px;font-weight:800;color:var(--blue)">72회 · 약 18시간</div><p style="margin-top:6px">4 × 3 × 2 × 3, 1회 15분. 지도는 통로 3개 합성 맵, 벤더 SLAM 맵은 10대·붐빔만 확인. <b>PC 4대 병렬로 12/10~11 이틀 밤</b>.</p></div>
+      <div class="card" style="padding:18px 24px"><h3 style="margin-top:0;font-size:18px">통계 처리</h3><p style="margin-top:6px;font-size:15px">평균 ± 표준편차. 같은 seed끼리 짝지어 대응표본 t-검정(또는 Wilcoxon). 대기를 줄였어도 실패·교착이 늘면 함께 표시</p></div>
+      <div class="card" style="padding:18px 24px"><h3 style="margin-top:0;font-size:18px">재현성</h3><p style="margin-top:6px;font-size:15px">운행마다 YAML·seed·<b>레포 커밋 해시</b>를 저장, 원본 로그는 S3. 12/09 기능 동결 커밋에 공통 태그</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>35</span></div>
+</section>
+
+<!-- 39 개발 환경 -->
+<section class="slide">
+  <div class="eyebrow">12 개발 환경</div>
+  <h2>개발 환경</h2>
+  <div class="body" style="top:132px;display:grid;grid-template-columns:1fr 470px;gap:30px">
+    <table class="tight" style="font-size:15px">
+      <thead><tr><th style="width:150px">구분</th><th>기술</th></tr></thead>
+      <tbody>
+        <tr><td class="k">FMS 백엔드</td><td>Python 3.11+, FastAPI, Uvicorn, Pydantic v2, NumPy, Pillow</td></tr>
+        <tr><td class="k">메시징</td><td>Eclipse Mosquitto (MQTT + JSON), paho-mqtt ≥ 2.1, libmosquitto(C++)</td></tr>
+        <tr><td class="k">저장</td><td>현재 상태 JSON · 이력 SQLite(WAL) <code>events.db</code></td></tr>
+        <tr><td class="k">웹 관제 화면</td><td>HTML/CSS/JS(Canvas), 빌드 없음, WebSocket</td></tr>
+        <tr><td class="k">로봇 클라이언트</td><td>C++20, Makefile(clang++), MuJoCo, cJSON, Qt 6 Widgets</td></tr>
+        <tr><td class="k">뷰어 · 도구</td><td>Python, PySide6</td></tr>
+        <tr><td class="k or">AI</td><td>pandas · scikit-learn 기준선, 필요 시 PyTorch (학과 GPU 서버)</td></tr>
+        <tr><td class="k">테스트</td><td>pytest, httpx(TestClient), C++ 단위 테스트, 다중 로봇 시나리오</td></tr>
+      </tbody>
+    </table>
+    <div>
+      <table class="tight" style="font-size:15px">
+        <thead><tr><th style="width:90px">용도</th><th>환경</th></tr></thead>
+        <tbody>
+          <tr><td class="k">개발</td><td>macOS(Apple Silicon) / Ubuntu. 최종 타깃 Ubuntu</td></tr>
+          <tr><td class="k">배포</td><td>학교 AWS 계정 (사용 범위 확인 후 결정)</td></tr>
+          <tr><td class="k">협업</td><td>GitHub org <code>GC-WAYPOINT</code>, Issues/Projects, PR 리뷰</td></tr>
+        </tbody>
+      </table>
+      <div style="font-size:19px;font-weight:800;margin-top:24px">현재 코드 규모</div>
+      <div class="grid g3" style="gap:12px;margin-top:12px">
+        <div class="card stat" style="padding:16px 18px"><b style="font-size:36px">9.4k</b><p style="font-size:13.5px;margin-top:4px">FMS·계약 (Python)</p></div>
+        <div class="card stat" style="padding:16px 18px"><b style="font-size:36px">9.8k</b><p style="font-size:13.5px;margin-top:4px">로봇 (C++)</p></div>
+        <div class="card stat" style="padding:16px 18px"><b style="font-size:36px">288</b><p style="font-size:13.5px;margin-top:4px">pytest 테스트</p></div>
+      </div>
+      <p class="note" style="margin-top:8px">2026.11.25 기준 · 외부 라이브러리(MuJoCo 등) 제외</p>
+    </div>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>36</span></div>
+</section>
+
+<!-- 40 위험 -->
+<section class="slide">
+  <div class="eyebrow">13 위험 요소</div>
+  <h2>위험 요소</h2>
+  <div class="body" style="top:136px;display:grid;grid-template-columns:688px 1fr;gap:34px">
+    <table class="tight" style="font-size:14.5px">
+      <thead><tr><th style="width:220px">위험</th><th>대응</th></tr></thead>
+      <tbody>
+        <tr class="hot"><td class="k">개발 6일 단기 일정</td><td>11/24~12/01 선행 작업. 12/04 v0.5에서 혼잡 예측 v1 미달 시 배터리·이상 탐지 즉시 축소</td></tr>
+        <tr><td class="k">FMS 연동 실험은 실시간으로만 돈다</td><td>PC 여러 대 야간 병렬 · 운행 길이·조건 수 조정 · 시뮬레이터 기록 병행</td></tr>
+        <tr><td class="k">AI가 단순 규칙보다 낫지 않다</td><td>규칙 기준선 결과도 그대로 보고, 어떤 조건에서 차이가 났는지 정리</td></tr>
+        <tr><td class="k">이상 탐지 정답 시각 확보</td><td>시뮬레이터 이상 주입 4종 + 시각 기록, 어려우면 ‘허가 후 정지’만 우선</td></tr>
+        <tr><td class="k">같은 시각 직각 교차 시 충돌</td><td>교차로는 점유 존으로 지정, 실패 운행은 표시해 분리</td></tr>
+        <tr><td class="k">배포 환경 미확정</td><td>학과 확인 후 결정. 개발·실험은 로컬에서 먼저 진행</td></tr>
+        <tr><td class="k">시뮬레이션 데이터로만 학습</td><td>해석을 시뮬레이션 기준으로 한정, 지도 2종에서 확인</td></tr>
+      </tbody>
+    </table>
+    <div>
+      <div style="font-size:21px;font-weight:800">범위 축소 우선순위 <span style="font-size:15px;color:var(--faint);font-weight:600">(아래쪽부터 줄임)</span></div>
+      <ol class="pri" style="margin-top:8px">
+        <li><b>운행 데이터 수집 + FMS 연동 러너</b> <span class="tag t-goal">축소 불가</span></li>
+        <li>혼잡 예측 + 통로 선택 연결</li>
+        <li>배정 비용의 예상 대기 항</li>
+        <li>배터리 예측</li>
+        <li>이상 탐지</li>
+        <li>웹 화면 부가 기능</li>
+      </ol>
+      <div class="call red" style="margin-top:12px;font-size:14.5px;line-height:1.65"><b>보안 (배포 전 필수)</b> — 현재 MQTT는 <code>allow_anonymous true</code> 개발용 설정이다. 1883을 외부에 열면서 익명 접속을 두면 <b>인터넷의 누구나 로봇에 작업 취소·정지·맵 교체를 보낼 수 있다.</b> 계정 인증(+토픽 ACL, TLS), REST 관리 API 토큰, SSH 접근 제한을 적용한다.</div>
+    </div>
+  </div>
+  <div class="foot"><span class="src">‘같은 시각 직각 교차’는 시뮬레이터 README에 적힌 알려진 한계다 (scripts/scenarios/crossing.json).</span><span>37</span></div>
+</section>
+
+<!-- 41 잠재적 이슈 -->
+<section class="slide">
+  <div class="eyebrow">13 잠재적 이슈</div>
+  <h2>잠재적 이슈</h2>
+  <div class="body" style="top:128px">
+    <table class="xt" style="font-size:14px">
+      <thead><tr><th style="width:52px">#</th><th style="width:480px">이슈</th><th style="width:90px">시점</th><th>대응</th></tr></thead>
+      <tbody>
+        <tr><td>P1</td><td><b>학습/평가 분포 변화</b> (2단계 로그로 학습 → 3단계에서 우회가 생기며 혼잡 패턴 변화)</td><td>W3</td><td>3단계 운행 로그로 재학습, 평가 분포 명시</td></tr>
+        <tr><td>P2</td><td><b>여러 대가 같은 우회로로 몰림</b> (예측이 동시에 같은 답)</td><td>W2~3</td><td>예약된 통과를 입력에 포함, 배정 순차 반영</td></tr>
+        <tr><td>P3</td><td><b>미래 정보 누출</b>로 예측 점수 부풀림</td><td>W2</td><td>배정 순간 스냅샷으로만 입력 생성, 코드 리뷰 체크리스트</td></tr>
+        <tr><td>P4</td><td><b>로컬 회피와 FMS 허가의 이중 제어</b> → 진동</td><td>W2</td><td>실험 시 로봇 간 회피는 "정지만" 모드</td></tr>
+        <tr><td>P5</td><td><b>실험 PC 부하가 측정값 오염</b> (CPU 경합, 사양 차이)</td><td>W3</td><td>한 조건 seed는 같은 PC, CPU 사용률 기록·초과 시 무효</td></tr>
+        <tr><td>P6</td><td><b>재현에 여러 레포 버전 필요</b></td><td>W2</td><td>커밋 해시 저장, 본 실험 전 공통 태그</td></tr>
+        <tr><td>P7</td><td><b>스키마 사본 동기화 누락</b> (Python ↔ C++ 수동 포팅)</td><td>W2</td><td>동기화 체크리스트, 공통 JSON 샘플 계약 테스트</td></tr>
+        <tr><td>P8</td><td><b>MQTT 계정 인증을 로봇·뷰어·FMS 모두 지원해야</b></td><td>W3</td><td>세 곳에 username/password 옵션 후 e2e 확인하고 배포</td></tr>
+        <tr><td>P9</td><td><b>학교 AWS · 학과 GPU 서버 사용 범위 미정</b></td><td>착수 전</td><td>학과 확인, 지연 시 소형 모델은 팀원 PC·Colab, 시연은 로컬 결과·영상</td></tr>
+        <tr><td>P10</td><td><b>병렬 작업 충돌</b> (같은 파일 동시 수정)</td><td>W2~3</td><td>모듈별 담당 지정, 공용 파일은 PM 머지, 작은 PR</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot"><span>AMR FMS 개발계획 · WAYPOINT</span><span>38</span></div>
+</section>
+
+<!-- 42 마무리 -->
+<section class="slide dark-slide">
+  <div class="eyebrow" style="top:120px">SUMMARY</div>
+  <h1 style="top:156px;font-size:40px;line-height:1.38">통행권으로 안전하게,<br>점유 존으로 막힘없이, AI로 더 빠르게</h1>
+  <div style="position:absolute;left:88px;right:88px;top:300px;display:grid;grid-template-columns:1fr 1fr;gap:22px">
+    <div style="border:1.5px solid #3A4553;border-radius:14px;padding:20px 24px"><div style="color:#9AA3AD;font-size:14px;font-weight:700">1단계 → 2단계</div><div style="font-size:20px;font-weight:700;margin-top:6px">통행 허가와 점유 관리의 효과</div><p style="color:#C9CFD6;font-size:15.5px;line-height:1.65;margin-top:8px">정지·교착·완료시간이 어떻게 달라지는지</p></div>
+    <div style="border:2px dashed #F4A47A;border-radius:14px;padding:20px 24px"><div style="color:#F4A47A;font-size:14px;font-weight:700">2단계 → 3단계</div><div style="font-size:20px;font-weight:700;margin-top:6px">같은 우회 선택지에서 대기 예측을 바꾼 효과</div><p style="color:#C9CFD6;font-size:15.5px;line-height:1.65;margin-top:8px">규칙 기반 대비 병목 대기시간 감소가 목표 · 구현 후 검증</p></div>
+  </div>
+  <p class="sub" style="top:478px;width:1100px;font-size:16.5px;line-height:1.9">관제 기반 구현 완료 → 6일 집중 개발(12/02~09) → 검증 2일 → 72회 정량 실험 → 12/16 평가발표회<br>모든 비교에서 병목 대기시간 · 전체 완료시간 · 교착 횟수 · 미완료 작업 수를 함께 기록한다.</p>
+  <div class="meta">감사합니다 · Q&amp;A<br>팀 WAYPOINT</div>
+</section>
+
+<script>
+const days = ["11/24","11/25","11/26","11/27","11/30","12/1","12/2","12/3","12/4","12/7","12/8","12/9","12/10","12/11","12/14","12/15","12/16","12/17","12/18"];
+const ix = d => days.indexOf(d) + 2;
+const C = { o: "#E8590C", b: "#1C6E8C", g: "#5F6B78", gr: "#2E8B57", p: "#6D4AE0", r: "#C0392B", n: "#16202B" };
+const rows = [
+  ["grp", "문서·발표 (학사 일정)"],
+  ["bar", "제안서 발표 1·2 → 설계서 발표 1·2", "11/25", "11/30", C.n],
+  ["bar", "제안서·설계서 확정", "12/1", "12/1", C.n],
+  ["bar", "완료보고서·발표자료 → 보완", "12/15", "12/17", C.n],
+  ["grp", "FMS 코어 · 배정"],
+  ["bar", "운행 ID · 대기 기록 존 ID", "11/24", "12/2", C.o],
+  ["bar", "통로 선택 비용 (거리 → 예약 수 규칙)", "12/2", "12/4", C.o],
+  ["bar", "배정 비용에 예상 대기 항", "12/3", "12/8", C.o],
+  ["bar", "AI 정책 연결 · 안전한 대체", "12/7", "12/9", C.o],
+  ["grp", "실험 · 시뮬레이터"],
+  ["bar", "FMS 연동 실험 러너", "11/25", "12/2", C.g],
+  ["bar", "baseline(1·2단계) 로그 야간 수집", "11/26", "12/8", C.g],
+  ["bar", "이상 주입 4종", "12/2", "12/8", C.b],
+  ["bar", "검증·성능·연동시험 + 장기 구동", "12/10", "12/11", C.r],
+  ["bar", "본 실험(야간) + 분석", "12/10", "12/15", C.g],
+  ["grp", "웹 관제 화면"],
+  ["bar", "존별 대기 · 대기 이유 표시", "11/30", "12/4", C.gr],
+  ["bar", "점검 후보 · 비교 · 시연 화면", "12/7", "12/14", C.gr],
+  ["grp", "AI 모듈"],
+  ["bar", "운행 단위 데이터셋 파이프라인", "11/24", "12/2", C.p],
+  ["bar", "혼잡 예측 v1 (규칙 → 회귀 트리)", "12/2", "12/4", C.p],
+  ["bar", "재학습 · 시계열 모델 비교", "12/7", "12/9", C.p],
+  ["bar", "배터리 예측", "12/3", "12/9", C.p],
+  ["bar", "이상 탐지 (Autoencoder)", "12/7", "12/9", C.p],
+  ["grp", "배포"],
+  ["bar", "MQTT 인증 → 배포 환경 확인 → 배포", "12/3", "12/10", C.b],
+  ["ms", "진도표 · 리허설 · 평가발표회", ["12/2","12/4","12/9","12/14"], ["12/16"]],
+];
+const g = document.getElementById("gantt");
+const weeks = [["W1 · 제안·설계",4,C.n],["W2 · 확정·착수",5,C.n],["W3 · 구현",3,C.n],["검증",2,C.r],["W4 · 발표·제출",5,C.n]];
+let h = '<div class="g-row g-head" style="height:22px"><div></div>';
+for (const [t,n,c] of weeks) h += `<div class="wk" style="grid-column:span ${n};background:${c}">${t}</div>`;
+h += '</div><div class="g-row g-days"><div></div>' + days.map(d => `<div>${d}</div>`).join("") + '</div>';
+for (const r of rows) {
+  if (r[0] === "grp") h += `<div class="g-row grp"><div class="lb">${r[1]}</div></div>`;
+  else if (r[0] === "bar") h += `<div class="g-row"><div class="lb">${r[1]}</div><div class="bar" style="grid-column:${ix(r[2])}/${ix(r[3])+1};background:${r[4]}"></div></div>`;
+  else h += `<div class="g-row" style="border-top:1px solid var(--line);margin-top:4px;height:22px"><div class="lb" style="font-weight:700">${r[1]}</div>` +
+    r[2].map(d => `<div class="dia" style="grid-column:${ix(d)}"></div>`).join("") +
+    r[3].map(d => `<div class="dia or" style="grid-column:${ix(d)};width:14px;height:14px"></div>`).join("") + '</div>';
+}
+g.innerHTML = h;
+</script>
+<script src="assets/fleet-demo.js"></script>
+<script>
+// 화면 보기: 스크롤(슬라이드 구분) + 발표 모드
+(() => {
+  const slides = [...document.querySelectorAll(".slide")];
+  const body = document.body;
+  let cur = 0, hideTimer = null;
+  function fitScroll() { document.documentElement.style.setProperty("--z", Math.min(1, (innerWidth - 48) / 1280)); }
+  function fitPresent() { document.documentElement.style.setProperty("--ps", Math.min(innerWidth / 1280, innerHeight / 720)); }
+  function fit() { fitScroll(); fitPresent(); }
+  addEventListener("resize", fit); fit();
+
+  function stopDemos() {
+    document.querySelectorAll("[data-fleet-stage] [data-play]").forEach(b => { if (b.textContent === "일시정지") b.click(); });
+  }
+  function show(i) {
+    stopDemos();
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => s.classList.toggle("cur", k === cur));
+    const demo = slides[cur].querySelector("[data-fleet-stage] [data-reset]");
+    if (demo) demo.click();                       // 시연 장은 시작 위치로
+    history.replaceState(null, "", "#p" + (cur + 1));
+  }
+  function nearest() {
+    let best = 0, bestD = Infinity;
+    slides.forEach((s, k) => { const d = Math.abs(s.getBoundingClientRect().top - 44); if (d < bestD) { bestD = d; best = k; } });
+    return best;
+  }
+  function enter(i) { body.classList.add("present"); fit(); show(i ?? nearest()); }
+  function exit() {
+    stopDemos(); body.classList.remove("present", "hide-cursor");
+    slides[cur].scrollIntoView({ block: "start" }); scrollBy(0, -56);
+    if (document.fullscreenElement) document.exitFullscreen();
+  }
+  const demoBtn = name => slides[cur].querySelector(`[data-fleet-stage] [data-${name}]`);
+
+  document.getElementById("go-present").addEventListener("click", () => {
+    enter(nearest());
+    document.documentElement.requestFullscreen?.().catch(() => {});
+  });
+  addEventListener("click", e => {
+    setTimeout(() => document.activeElement?.blur(), 0);
+    if (!body.classList.contains("present") || e.target.closest("button, input, a")) return;
+    show(cur + 1);
+  });
+  addEventListener("mousemove", () => {
+    body.classList.remove("hide-cursor"); clearTimeout(hideTimer);
+    if (body.classList.contains("present")) hideTimer = setTimeout(() => body.classList.add("hide-cursor"), 2000);
+  });
+  addEventListener("keydown", e => {
+    const k = e.key, present = body.classList.contains("present");
+    if (k === "p" || k === "P") { present ? exit() : enter(); return; }
+    if (k === "f" || k === "F") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); return; }
+    if (!present) return;
+    if (k === "Escape") { exit(); return; }
+    if (k === " " || k === "Spacebar") {
+      e.preventDefault();
+      const play = demoBtn("play");
+      play ? play.click() : show(cur + 1);
+      return;
+    }
+    if (k === "r" || k === "R") { demoBtn("reset")?.click(); return; }
+    if (["ArrowRight", "ArrowDown", "PageDown", "Enter"].includes(k)) { e.preventDefault(); show(cur + 1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); show(cur - 1); }
+    else if (k === "Home") show(0);
+    else if (k === "End") show(slides.length - 1);
+  });
+  document.addEventListener("fullscreenchange", () => { fit(); });
+  // #12 = 12장으로 스크롤, #p12 = 12장부터 발표 모드
+  const m = location.hash.match(/^#(p?)(\d+)$/);
+  if (m) {
+    const n = Math.min(slides.length, Math.max(1, +m[2])) - 1;
+    if (m[1]) enter(n); else requestAnimationFrame(() => { slides[n].scrollIntoView({ block: "start" }); scrollBy(0, -56); });
+  }
+})();
+</script>
+</body>
+</html>

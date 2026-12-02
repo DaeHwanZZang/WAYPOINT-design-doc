@@ -3,18 +3,31 @@
 <title>WAYPOINT 설계서</title>
 <style>
 body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;max-width:640px;margin:48px auto;padding:0 16px;color:#16202B;background:#fff}
-h1{font-size:26px;margin-bottom:4px} p{color:#4B5563;margin-top:0}
+h1{font-size:26px;margin-bottom:4px} h2{font-size:17px;margin:28px 0 4px;color:#374151} p{color:#4B5563;margin-top:0}
 ul{list-style:none;padding:0} li{border:1px solid #DADFE4;border-radius:8px;margin:12px 0;padding:16px 18px}
 a{font-size:19px;font-weight:600;color:#1C6E8C;text-decoration:none} a:hover{text-decoration:underline}
 span{display:block;color:#6B7280;font-size:14px;margin-top:4px}
 footer{margin-top:32px;font-size:13px;color:#6B7280}
 </style></head><body>
-<h1>(3팀) WAYPOINT 설계서 v1.5</h1>
-<p>다중 AMR FMS — 가천대 P프로젝트</p>
+<h1>(3팀) WAYPOINT 설계서 v1.7</h1>
+<p>다중 AMR FMS — 가천대 P프로젝트 · 2026-12-02 팀 지침·진도표 동기화</p>
+<h2>설계서 (요구 ID 기준 문서)</h2>
 <ul>
-  <li><a href="v1.5/%EC%84%A4%EA%B3%84%EC%84%9C_v1.5.html">설계서 (웹 보기)</a><span>194쪽, 브라우저에서 바로 열림</span></li>
-  <li><a href="v1.5/%283%ED%8C%80%29%EC%84%A4%EA%B3%84%EC%84%9C_v1.5%28%EA%B9%80%EB%8C%80%ED%99%98%2C%EA%B9%80%EB%AF%BC%EC%A4%80%2C%EC%B5%9C%EB%AF%BC%EC%84%9D%2C%EB%B0%95%EC%8B%9C%ED%98%84%2C%EC%95%88%ED%83%9C%ED%98%84%29.pdf">설계서 PDF</a><span>17MB, 제출본</span></li>
-  <li><a href="v1.5/%283%ED%8C%80%29%EC%84%A4%EA%B3%84%EC%84%9C_v1.5_%EB%B0%9C%ED%91%9C%EC%A3%BC%EC%84%9D.pdf">발표 주석 PDF</a><span>26MB, 228쪽 — 쪽마다 발표 멘트</span></li>
+  <li><a href="v1.7/%EC%84%A4%EA%B3%84%EC%84%9C_v1.7.html">설계서 v1.7 (웹 보기)</a><span>241쪽, 왼쪽 목차. 요구 ID = 진도표·GitHub 이슈와 같음 (v1.0 체계)</span></li>
+  <li><a href="v1.7/%283%ED%8C%80%29%EC%84%A4%EA%B3%84%EC%84%9C_v1.7%28%EA%B9%80%EB%8C%80%ED%99%98%2C%EA%B9%80%EB%AF%BC%EC%A4%80%2C%EC%B5%9C%EB%AF%BC%EC%84%9D%2C%EB%B0%95%EC%8B%9C%ED%98%84%2C%EC%95%88%ED%83%9C%ED%98%84%29.pdf">설계서 v1.7 PDF</a><span>36MB, 제출본</span></li>
+  <li><a href="v1.7/Data.sql">Data.sql</a><span>sqlite 스키마 생성 SQL (신규 데이터 20개 테이블)</span></li>
+  <li><a href="%EB%8F%99%EA%B8%B0%ED%99%94_%EC%A0%90%EA%B2%80_2026-12-02.md">동기화 점검 (2026-12-02)</a><span>팀 지침 · 설계서 · 진도표 · 이슈 대조 결과와 v1.7 변경 내역</span></li>
+</ul>
+<h2>제안서 · 진도표</h2>
+<ul>
+  <li><a href="%EC%A0%9C%EC%95%88%EC%84%9C/v1.2/%EC%A0%9C%EC%95%88%EC%84%9C_v1.2.html">제안서 v1.2 (발표 슬라이드)</a><span>브라우저에서 바로 열림</span></li>
+  <li><a href="%EC%A0%9C%EC%95%88%EC%84%9C/v1.2/%283%ED%8C%80%29%EC%A0%9C%EC%95%88%EC%84%9C_v1.2%28%EA%B9%80%EB%8C%80%ED%99%98%2C%EA%B9%80%EB%AF%BC%EC%A4%80%2C%EC%B5%9C%EB%AF%BC%EC%84%9D%2C%EB%B0%95%EC%8B%9C%ED%98%84%2C%EC%95%88%ED%83%9C%ED%98%84%29.pdf">제안서 v1.2 PDF</a><span>39쪽</span></li>
+  <li><a href="%EC%A7%84%EB%8F%84%ED%91%9C/3%ED%8C%80-%EC%A7%84%EB%8F%84%ED%91%9C-%EA%B9%80%EB%8C%80%ED%99%98-%EA%B9%80%EB%AF%BC%EC%A4%80-%EC%B5%9C%EB%AF%BC%EC%84%9D-%EB%B0%95%EC%8B%9C%ED%98%84-%EC%95%88%ED%83%9C%ED%98%84.xlsx">구현 진도표 (xlsx)</a><span>12/2 기준, 진도 점검 12/2~12/9</span></li>
+</ul>
+<h2>참고</h2>
+<ul>
+  <li><a href="v1.6/%EC%84%A4%EA%B3%84%EC%84%9C_v1.6.html">설계서 v1.6 (웹 보기)</a><span>제안서 v1.2·11/26 코드 기준 개정판. 요구 ID 체계가 달라 작업 기준으로 쓰지 않는다</span></li>
+  <li><a href="v1.6/%283%ED%8C%80%29%EC%84%A4%EA%B3%84%EC%84%9C_v1.6%28%EA%B9%80%EB%8C%80%ED%99%98%2C%EA%B9%80%EB%AF%BC%EC%A4%80%2C%EC%B5%9C%EB%AF%BC%EC%84%9D%2C%EB%B0%95%EC%8B%9C%ED%98%84%2C%EC%95%88%ED%83%9C%ED%98%84%29.pdf">설계서 v1.6 PDF</a><span>196쪽 · 발표 주석본은 v1.6 폴더</span></li>
 </ul>
 <footer><a style="font-size:13px" href="https://github.com/GC-WAYPOINT/design-doc">GitHub 저장소</a></footer>
 </body></html>

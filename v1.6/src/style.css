@@ -1,0 +1,201 @@
+/* 설계서 v1.6 — v1.0 양식(머리말 표·표지·목차·회색 장 제목·진한 테두리 표)으로 되돌린 A4 인쇄 스타일.
+   문서 전체를 table.doc 한 칸에 넣고 thead(머리말 표)를 쪽마다 반복한다 (build.py wrap()).
+   본문 색 구분은 v1.2~ 그대로: 구현 = 파랑, 이번 개발 = 주황. */
+:root {
+  --ink: #1b1f24; --sub: #5b6472; --faint: #6B7280; --line: #333; --soft: #d9dde3; --th: #d9d9d9; --bar: #d9d9d9;
+  --card: #F3F5F7; --accent: #e8590c; --runblue: #1f4fd1;
+  --blue: #1C6E8C; --blue-t: #E3F0F5; --orange: #E8590C; --orange-t: #FDEEE3;
+  --green: #2E8B57; --green-t: #E6F4EC; --red: #C0392B; --red-t: #FBE9E7; --purple: #6D4AE0;
+  --paper: #fff; --bg: #e9ecf0;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; color: var(--ink);
+  font-family: 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 9.8pt; line-height: 1.66; -webkit-print-color-adjust: exact; print-color-adjust: exact; word-break: keep-all; }
+a { color: inherit; text-decoration: none; }
+
+/* ---------- 쪽 틀: 머리말 표(thead 반복) + 바닥글(@page) ---------- */
+table.doc { width: 210mm; table-layout: fixed; margin: 24px auto; background: var(--paper); border-collapse: collapse;
+  box-shadow: 0 2px 14px rgba(0,0,0,.12); font-size: inherit; line-height: inherit; }
+table.doc > thead > tr > td { padding: 14mm 20mm 0; border: 0; background: none; }
+table.doc > tbody > tr > td { padding: 4mm 20mm 18mm; border: 0; vertical-align: top; }
+table.doc > thead { display: table-header-group; }
+table.runhead { width: 100%; border-collapse: collapse; border-bottom: 3px solid #111; font-size: 9pt; line-height: 1.35; margin: 0 0 6mm; }
+table.runhead td { border: 1px solid #111; border-bottom: none; padding: 5px 8px; text-align: center; vertical-align: middle; background: none; }
+table.runhead td.team { border-left: none; border-top: none; color: var(--runblue); font-size: 11pt; text-align: left; width: 20%; }
+table.runhead td.item { color: var(--runblue); width: 36%; }
+table.runhead td.ver { color: var(--runblue); font-family: 'Times New Roman', serif; width: 11%; }
+table.runhead td.course { font-family: 'Noto Serif KR', 'Batang', serif; width: 33%; border-right: none; border-top: none; }
+
+@page { size: A4; margin: 0 0 16mm 0;
+  @bottom-left { content: "2026 가천대학교, 설계서"; font-family: 'Noto Serif KR', 'Batang', serif; font-size: 9pt;
+    margin-left: 20mm; border-top: 2.5px solid #111; padding-top: 2mm; vertical-align: top; }
+  @bottom-right { content: counter(page); font-family: 'Times New Roman', serif; font-size: 9pt;
+    margin-right: 20mm; border-top: 2.5px solid #111; padding-top: 2mm; vertical-align: top; }
+}
+@page :first { @bottom-left { content: none; border: none; } @bottom-right { content: none; border: none; } }
+
+/* ---------- 표지 ---------- */
+.cover { min-height: 225mm; text-align: center; padding-top: 24mm; break-after: page; }
+.cv-item { font-weight: 700; font-size: 12.5pt; letter-spacing: .5px; max-width: 150mm; margin: 0 auto 6mm; text-align: left; line-height: 1.55; }
+.cv-box { position: relative; width: 132mm; height: 24mm; margin: 4mm auto 0; }
+.cv-shadow { position: absolute; left: 5mm; top: 7mm; width: 132mm; height: 24mm; border: 1px solid #333; }
+.cv-title { position: absolute; inset: 0; background: #fff; border: 2.5px solid #111; font-family: 'Noto Serif KR', 'Batang', serif;
+  font-size: 30pt; letter-spacing: 18px; line-height: 24mm; font-weight: 600; }
+.cv-sub { margin: 16mm auto 0; max-width: 140mm; font-size: 10.5pt; color: var(--sub); }
+.cv-team { margin-top: 14mm; font-size: 12pt; color: var(--accent); font-weight: 700; letter-spacing: 2px; }
+.cv-date { margin-top: 12mm; font-size: 16pt; }
+.cv-ver { margin-top: 2mm; font-size: 10.5pt; color: var(--sub); font-family: 'Times New Roman', serif; }
+.cv-univ { margin-top: 26mm; font-size: 16pt; font-weight: 700; letter-spacing: 1px; }
+.cv-mem { margin-top: 8mm; font-size: 13.5pt; line-height: 2; }
+.cv-mem .mem b { font-size: 10pt; margin: 0 6px; }
+
+/* ---------- 장 제목 ---------- */
+h1.chap { break-before: page; font-size: 16pt; margin: 0 0 4mm; font-weight: 700; display: flex; gap: 6px; align-items: center; line-height: 1.5; }
+h1.chap .hbar { background: var(--bar); flex: 1; padding: 1px 8px; }
+h1.chap.notoc { display: block; text-align: center; font-weight: 500; font-size: 20pt; margin: 6mm 0 9mm;
+  font-family: 'Noto Serif KR', 'Batang', serif; }
+h1.chap.notoc.big { font-size: 24pt; letter-spacing: 6px; font-weight: 700; font-family: inherit; margin-top: 2mm; }
+h2 { font-size: 12.5pt; font-weight: 700; margin: 8mm 0 3mm; break-after: avoid; }
+h3 { font-size: 10.8pt; font-weight: 500; margin: 6mm 0 2mm 2mm; break-after: avoid; }
+h3::before { content: "■ "; }
+h4 { font-size: 10pt; font-weight: 700; margin: 4.5mm 0 1.2mm 2mm; break-after: avoid; }
+h4::before { content: "○ "; }
+p { margin: 0 0 2.5mm; text-align: justify; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin: .6mm 0; }
+code, .mono { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: .86em; background: #f1f3f6; border-radius: 3px; padding: 0 3px; word-break: break-all; }
+pre { font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 7.9pt; line-height: 1.48; background: #fbfbfc; border: 1px solid #333;
+  padding: 8px 10px; white-space: pre-wrap; word-break: break-all; break-inside: avoid; margin: 1mm 0 4mm; }
+pre code { background: none; padding: 0; font-size: 1em; }
+
+/* ---------- 표 ---------- */
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 5mm; font-size: 8.8pt; line-height: 1.45; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th, td { border: 1px solid #333; padding: 3.5px 6px; vertical-align: middle; overflow-wrap: break-word; }
+td > code, td .mono { overflow-wrap: anywhere; }
+th { background: var(--th); font-weight: 700; text-align: center; word-break: keep-all; overflow-wrap: normal; }
+td.c, th.c { text-align: center; } td.nw { white-space: nowrap; }
+table.kv td:first-child { width: 22%; background: var(--th); font-weight: 700; text-align: center; }
+.tcap { text-align: center; font-size: 9.5pt; margin: 3mm 0 1mm; break-after: avoid; }
+.cap { text-align: center; font-size: 9.5pt; margin: 2mm 0 5mm; }
+
+/* ---------- 문서 정보 ---------- */
+.boxline { border: 1px solid #111; padding: 9px 12px; font-weight: 700; margin-bottom: 7mm; }
+table.vinfo td:first-child { width: 15%; }
+
+/* ---------- 목차 (build.py 가 쪽번호를 채운다) ---------- */
+.toc2 { font-size: 10.4pt; }
+.toc2 .e { display: flex; align-items: baseline; gap: 2mm; margin: 1mm 0 1mm 14mm; break-inside: avoid; }
+.toc2 .e a { color: inherit; text-decoration: none; flex: 0 1 auto; }
+.toc2 .e .d { flex: 1 1 auto; border-bottom: 1.5px dotted #777; transform: translateY(-1mm); min-width: 6mm; }
+.toc2 .e .p { flex: 0 0 9mm; text-align: right; font-family: 'Times New Roman', serif; font-size: 10.5pt; }
+.toc2 .l1 { font-weight: 700; font-size: 11.5pt; margin: 4.5mm 0 1.5mm 6mm; }
+.toc2 .l2 { color: #1b1f24; }
+.toc2.lst { font-size: 9pt; }
+.toc2.lst .e { margin: .4mm 0 .4mm 4mm; }
+.toc2.lst .e .p { font-size: 9.5pt; }
+
+/* ---------- 그림 ---------- */
+figure { margin: 3mm 0 1mm; text-align: center; break-inside: avoid; break-after: avoid; }
+figure img { max-width: 100%; max-height: 212mm; object-fit: contain; border: 1px solid var(--soft); }
+figure img.bare { border: 0; }
+figure img.bare[style*="width"] { height: auto; }
+p.cap { break-before: avoid; }
+.figbox { break-inside: avoid; }
+
+/* ---------- 본문 부품 (v1.2~) ---------- */
+.badge { display: inline-block; font-size: 7.6pt; font-weight: 700; padding: 0 5px; border-radius: 3px; line-height: 1.6; white-space: nowrap; }
+.done { background: var(--blue-t); color: var(--blue); }
+.plan { background: var(--orange-t); color: var(--orange); }
+.part { background: #FFF5D6; color: #8A6100; }
+.out { background: #EEF0F3; color: var(--faint); }
+.new16 { background: #E6F4EC; color: var(--green); }
+.box { border: 1px solid #333; background: #fbfbfc; padding: 3mm 4mm; margin: 2mm 0 4mm; break-inside: avoid; }
+.box.warn { background: var(--orange-t); border-color: #c9772f; }
+.box.info { background: var(--blue-t); border-color: #5b8ea3; }
+.box b.t { display: block; margin-bottom: 1mm; }
+.pb { break-before: page; }
+.avoid { break-inside: avoid; }
+.small { font-size: 8.4pt; color: var(--sub); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.screen-desc td:first-child { width: 7mm; text-align: center; font-weight: 700; color: var(--orange); }
+.num { display: inline-block; width: 15px; height: 15px; border-radius: 50%; background: var(--orange); color: #fff;
+  font-size: 8pt; text-align: center; line-height: 15px; font-weight: 700; }
+.api { break-inside: avoid; margin-bottom: 4mm; }
+.api h4 { margin: 3mm 0 1mm; color: var(--ink); }
+.api h4::before { content: "○ "; }
+.method { display: inline-block; min-width: 46px; text-align: center; font: 700 7.8pt Menlo, monospace; color: #fff; border-radius: 3px; padding: 1px 5px; margin-right: 6px; }
+.GET { background: #2F9E44; } .POST { background: #1971C2; } .PUT { background: #E8590C; } .PATCH { background: #6D4AE0; } .DELETE { background: #E03131; } .WS { background: #343A40; }
+.shot { position: relative; display: inline-block; width: 100%; }
+.shot img { width: 100%; display: block; }
+.shot .m { position: absolute; transform: translate(-50%, -50%); width: 17px; height: 17px; border-radius: 50%;
+  background: var(--orange); color: #fff; font: 700 8.5pt/17px 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; text-align: center; box-shadow: 0 0 0 2px #fff; }
+.wf { border: 1.5px dashed var(--orange); border-radius: 6px; background: #F4F6F8; padding: 4mm; font-size: 8.4pt; break-inside: avoid; position: relative; }
+.wf .bar { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #DADFE4; border-radius: 4px; padding: 2mm 3mm; margin-bottom: 3mm; font-weight: 700; }
+.wf .card { background: #fff; border: 1px solid #DADFE4; border-radius: 5px; padding: 3mm; margin-bottom: 3mm; }
+.wf .card h5 { margin: 0 0 2mm; font-size: 9pt; }
+.wf table { font-size: 7.8pt; margin: 0; }
+.wf th, .wf td { border-color: #C9D0D7; }
+.wf th { background: #E9EDF1; }
+.wf .btn { display: inline-block; background: #1F7A7A; color: #fff; border-radius: 4px; padding: 1px 8px; font-weight: 700; font-size: 7.8pt; }
+.wf .btn.q { background: #fff; color: var(--ink); border: 1px solid #DADFE4; }
+.wf .chip { display: inline-block; border-radius: 10px; padding: 0 7px; font-size: 7.4pt; font-weight: 700; }
+.wf .ok { background: var(--green-t); color: var(--green); } .wf .warn { background: var(--orange-t); color: var(--orange); } .wf .bad { background: var(--red-t); color: var(--red); }
+.wf .barline { height: 7px; border-radius: 4px; background: var(--blue); display: inline-block; vertical-align: middle; }
+.wf .tag { position: absolute; top: -9px; right: 10px; background: var(--orange); color: #fff; font-size: 7.4pt; font-weight: 700; padding: 0 6px; border-radius: 3px; }
+.wf input, .wf select { font: inherit; font-size: 7.8pt; border: 1px solid #DADFE4; border-radius: 3px; padding: 1px 4px; background: #fff; }
+table.crud { table-layout: fixed; font-size: 7.2pt; }
+table.crud th, table.crud td { padding: 1mm .8mm; word-break: break-all; overflow-wrap: anywhere; }
+table.crud th { font-size: 6.8pt; line-height: 1.25; }
+
+/* ---------- 화면 전용 보조 내비 (인쇄 때 숨김) ---------- */
+html { scroll-behavior: smooth; }
+.sidenav { position: fixed; left: 12px; top: 12px; bottom: 12px; width: 250px; overflow: auto; background: #fff; border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.1); padding: 10px 12px; font-size: 12px; line-height: 1.5; z-index: 5; }
+.sidenav .navtop { display: flex; justify-content: space-between; align-items: center; }
+.sidenav .navclose { display: none; border: 0; background: none; font-size: 20px; line-height: 1; cursor: pointer; color: #6b7280; }
+.sidenav b { display: block; margin: 8px 0 2px; }
+.sidenav a { display: block; color: #374151; padding: 1px 4px; border-radius: 4px; }
+.sidenav a:hover { color: var(--accent); background: #fff4ec; }
+.sidenav a.on { background: #ffe8d6; color: #9a3412; }
+.sidenav .st { color: #e8590c; margin-right: 3px; }
+.sidenav .talknav { background: #FFF7F0; border: 1.5px solid #E8590C; border-radius: 6px; padding: 4px 4px 6px; margin: 6px 0 4px; }
+.sidenav .talknav .th { color: #C2410C; margin: 2px 4px 4px; }
+.sidenav .talknav a { display: flex; gap: 4px; align-items: baseline; font-weight: 600; color: #7c2d12; }
+.sidenav .talknav .no { color: #E8590C; font-weight: 800; min-width: 26px; }
+.sidenav .talknav i { margin-left: auto; font-style: normal; font-weight: 400; color: #9ca3af; font-size: 11px; white-space: nowrap; padding-left: 4px; }
+.sidenav .th2 { margin-top: 10px; color: #6b7280; }
+.sidenav .th2 .st { margin-left: 4px; }
+.sidenav a.tstar { display: flex; gap: 4px; align-items: baseline; margin: 1px 0 1px 14px; padding: 1px 6px; font-size: 11.5px;
+  color: #C2410C; font-weight: 600; background: #FFF7F0; border-left: 3px solid #E8590C; border-radius: 0 4px 4px 0; }
+.sidenav a.tstar .no { color: #E8590C; font-weight: 800; min-width: 26px; }
+.sidenav a.tstar i { margin-left: auto; font-style: normal; font-weight: 400; color: #9ca3af; font-size: 11px; white-space: nowrap; padding-left: 4px; }
+.sidenav .tip { color: #6b7280; font-size: 11px; margin-top: 10px; border-top: 1px solid #eee; padding-top: 8px; }
+.navbtn { display: none; position: fixed; left: 12px; bottom: 12px; z-index: 6; border: 0; border-radius: 20px; padding: 8px 14px;
+  background: #E8590C; color: #fff; font: 700 13px 'Noto Sans KR', sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; }
+.anc { display: inline; }
+.flash { animation: flash 2.2s ease-out; }
+@keyframes flash { 0%, 30% { box-shadow: 0 0 0 4px rgba(232,89,12,.55); background-color: rgba(255,237,213,.6); } 100% { box-shadow: 0 0 0 4px rgba(232,89,12,0); } }
+.figbox, h1, h2, h3, h4, .tcap, .anc { scroll-margin-top: 16px; }
+@media (min-width: 1301px) { table.doc { margin-left: max(290px, calc(50% - 105mm)); } }
+@media (max-width: 1300px) {
+  .sidenav { display: none; }
+  .navbtn { display: block; }
+  body.navopen .sidenav { display: block; width: min(300px, calc(100vw - 24px)); }
+  body.navopen .navclose { display: block; }
+}
+@media (max-width: 860px) {
+  table.doc { width: 100%; margin: 0; }
+  table.doc > thead > tr > td, table.doc > tbody > tr > td { padding-left: 12px; padding-right: 12px; }
+}
+@media print {
+  html, body { background: #fff; }
+  .sidenav, .navbtn { display: none !important; }
+  table.doc { margin: 0; box-shadow: none; width: 100%; }
+  table.doc > thead > tr > td { padding: 12mm 20mm 0; }
+  table.doc > tbody > tr > td { padding: 0 20mm; }
+  .cover { min-height: 230mm; }
+}
