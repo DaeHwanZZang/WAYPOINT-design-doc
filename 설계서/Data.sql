@@ -1,7 +1,19 @@
 -- WAYPOINT FMS schema v1.7 (sqlite 3) — Data.sql
 -- 팀 지침(2026-12-02) 6절: MySQL 로 옮기지 않는다. 기존 JSON 파일 + events.db 는 유지하고
 -- 신규 데이터(사용자·미션·재고·예약·로드맵·실험·AI 기록)만 이 스키마로 만든다.
--- v1.0 설계서의 MySQL DDL 을 tools/ddl_sqlite.py 로 변환했다. 파일 위치·연결 방식은 INF-01 에서 정한다.
+-- 출발점: design-doc `설계서/Data.sql` (v1.0 MySQL DDL 을 tools/ddl_sqlite.py 로 변환한 초안).
+--
+-- 파일·연결 (INF-01, fms_server/appdb.py):
+--   {FMS_DATA_ROOT}/fms.db 한 파일. 서버 시작 때 이 스크립트를 그대로 실행한다 (IF NOT EXISTS 라 몇 번 돌려도 같다).
+--   단일 프로세스·worker 1개 전제라 연결 하나를 RLock 으로 나눠 쓴다. WAL, foreign_keys 는 연결마다 켠다.
+--   스키마 버전은 PRAGMA user_version 으로 표시한다 (appdb.SCHEMA_VERSION).
+--
+-- 초안에서 바꾼 것 (현재 코드의 식별자에 맞춤):
+--   job_id·pre_job_id        INTEGER → TEXT : 작업 id 는 "{site_id}-J0001" 문자열이다 (task.py).
+--   station_location_id·location_id INTEGER → TEXT : location 은 정수 id 가 없고 현장 안에서 유일한 이름이 키다 (locations.json).
+--   mission·container 에 site_id 추가 : location 이름은 현장마다 따로라 현장 없이는 가리킬 수 없다.
+--   CREATE ... IF NOT EXISTS : 재시작 때마다 실행한다.
+--   관리자 시드 INSERT 제거 : 해시 자리 표시자('$2b$12$<설치 시 생성>')로는 로그인할 수 없다. 계정 생성은 사용자 관리 기능에서 한다.
 --
 -- 이 파일에 없는 v1.0 테이블:
 --   site           → sites/{site_id}/site.json
@@ -15,7 +27,7 @@
 --   job_history    → events.db events (job.* 이벤트)
 
 PRAGMA foreign_keys = ON;
-CREATE TABLE user (
+CREATE TABLE IF NOT EXISTS user (
   user_id                INTEGER PRIMARY KEY AUTOINCREMENT,
   login_id               TEXT NOT NULL,
   password_hash          TEXT NOT NULL,
@@ -31,7 +43,7 @@ CREATE TABLE user (
 );
 
 -- 논리 참조: (map_id, map_version) → map_version(map_id, version) — sites/{site_id}/maps/{map_id}/{version}/
-CREATE TABLE roadmap_node (
+CREATE TABLE IF NOT EXISTS roadmap_node (
   map_id                 TEXT NOT NULL,
   map_version            TEXT NOT NULL,
   node_id                TEXT NOT NULL,
@@ -44,7 +56,7 @@ CREATE TABLE roadmap_node (
   PRIMARY KEY (map_id, map_version, node_id)
 );
 
-CREATE TABLE roadmap_edge (
+CREATE TABLE IF NOT EXISTS roadmap_edge (
   map_id                 TEXT NOT NULL,
   map_version            TEXT NOT NULL,
   edge_id                TEXT NOT NULL,
@@ -62,7 +74,16 @@ CREATE TABLE roadmap_edge (
 );
 
 -- 논리 참조: (map_id) → map(map_id) — sites/{site_id}/maps/{map_id}/map.json
-CREATE TABLE experiment_scenario (
+-- FR-A-08: 그래프 적용 설정·생성 차체 폭·목적지 매핑. 노드/엣지 컬럼 계약은 유지한다.
+CREATE TABLE IF NOT EXISTS roadmap_metadata (
+  map_id                 TEXT NOT NULL,
+  map_version            TEXT NOT NULL,
+  payload                TEXT NOT NULL,
+  PRIMARY KEY (map_id, map_version)
+);
+
+-- 논리 참조: (map_id) → map(map_id) — sites/{site_id}/maps/{map_id}/map.json
+CREATE TABLE IF NOT EXISTS experiment_scenario (
   scenario_id            INTEGER PRIMARY KEY AUTOINCREMENT,
   name                   TEXT NOT NULL,
   map_id                 TEXT NOT NULL,
@@ -79,7 +100,7 @@ CREATE TABLE experiment_scenario (
   CONSTRAINT fk_experiment_scenario_created_by FOREIGN KEY (created_by) REFERENCES user(user_id)
 );
 
-CREATE TABLE experiment_run (
+CREATE TABLE IF NOT EXISTS experiment_run (
   run_id                 TEXT NOT NULL,
   scenario_id            INTEGER NOT NULL,
   seed                   INTEGER NOT NULL,
@@ -94,9 +115,9 @@ CREATE TABLE experiment_run (
   PRIMARY KEY (run_id),
   CONSTRAINT fk_experiment_run_scenario_id FOREIGN KEY (scenario_id) REFERENCES experiment_scenario(scenario_id)
 );
-CREATE INDEX idx_experiment_run_status ON experiment_run (status);
+CREATE INDEX IF NOT EXISTS idx_experiment_run_status ON experiment_run (status);
 
-CREATE TABLE experiment_metric (
+CREATE TABLE IF NOT EXISTS experiment_metric (
   run_id                 TEXT NOT NULL,
   metric_key             TEXT NOT NULL,
   value                  REAL NOT NULL,
@@ -104,7 +125,7 @@ CREATE TABLE experiment_metric (
   CONSTRAINT fk_experiment_metric_run_id FOREIGN KEY (run_id) REFERENCES experiment_run(run_id)
 );
 
-CREATE TABLE tuning_study (
+CREATE TABLE IF NOT EXISTS tuning_study (
   study_id               INTEGER PRIMARY KEY AUTOINCREMENT,
   scenario_id            INTEGER NOT NULL,
   search_space           TEXT NOT NULL,
@@ -121,9 +142,9 @@ CREATE TABLE tuning_study (
   CONSTRAINT fk_tuning_study_scenario_id FOREIGN KEY (scenario_id) REFERENCES experiment_scenario(scenario_id),
   CONSTRAINT fk_tuning_study_created_by FOREIGN KEY (created_by) REFERENCES user(user_id)
 );
-CREATE INDEX idx_tuning_study_status ON tuning_study (status);
+CREATE INDEX IF NOT EXISTS idx_tuning_study_status ON tuning_study (status);
 
-CREATE TABLE item (
+CREATE TABLE IF NOT EXISTS item (
   item_id                INTEGER PRIMARY KEY AUTOINCREMENT,
   item_code              TEXT NOT NULL,
   name                   TEXT NOT NULL,
@@ -133,13 +154,14 @@ CREATE TABLE item (
 );
 
 -- 논리 참조: (map_id) → map(map_id) — sites/{site_id}/maps/{map_id}/map.json
--- 논리 참조: (station_location_id) → location(location_id) — sites/{site_id}/locations.json
-CREATE TABLE mission (
+-- 논리 참조: (site_id, station_location_id) → location 이름 — sites/{site_id}/locations.json
+CREATE TABLE IF NOT EXISTS mission (
   mission_id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  site_id                TEXT NOT NULL,
   map_id                 TEXT NOT NULL,
   mission_type           TEXT NOT NULL CHECK (mission_type IN ('SUPPLY','RETRIEVE','RETURN','EXCHANGE')),
   item_id                INTEGER NULL,
-  station_location_id    INTEGER NOT NULL,
+  station_location_id    TEXT NOT NULL,
   priority               INTEGER NOT NULL DEFAULT 3,
   due_at                 TEXT NULL,
   status                 TEXT NOT NULL CHECK (status IN ('PENDING','IN_PROGRESS','ON_HOLD','COMPLETED','FAILED','CANCELED')),
@@ -154,17 +176,18 @@ CREATE TABLE mission (
   CONSTRAINT fk_mission_requested_by FOREIGN KEY (requested_by) REFERENCES user(user_id),
   CONSTRAINT fk_mission_run_id FOREIGN KEY (run_id) REFERENCES experiment_run(run_id)
 );
-CREATE INDEX idx_mission_status ON mission (status);
-CREATE INDEX idx_mission_queue ON mission (status, priority, created_at);
+CREATE INDEX IF NOT EXISTS idx_mission_status ON mission (status);
+CREATE INDEX IF NOT EXISTS idx_mission_queue ON mission (status, priority, created_at);
 
--- 논리 참조: (location_id) → location(location_id) — sites/{site_id}/locations.json
+-- 논리 참조: (site_id, location_id) → location 이름 — sites/{site_id}/locations.json
 -- 논리 참조: (robot_id) → robot(robot_id) — sites/{site_id}/site.json (로봇 배정)
-CREATE TABLE container (
+CREATE TABLE IF NOT EXISTS container (
   container_id           TEXT NOT NULL,
+  site_id                TEXT NOT NULL,
   item_id                INTEGER NULL,
   qty                    INTEGER NOT NULL DEFAULT 0,
   status                 TEXT NOT NULL CHECK (status IN ('STORED','IN_TRANSIT','AT_STATION','EMPTY','HOLD')),
-  location_id            INTEGER NULL,
+  location_id            TEXT NULL,
   robot_id               TEXT NULL,
   reserved_mission_id    INTEGER NULL,
   created_at             TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f','now')),
@@ -174,38 +197,38 @@ CREATE TABLE container (
   CONSTRAINT fk_container_reserved_mission_id FOREIGN KEY (reserved_mission_id) REFERENCES mission(mission_id),
   CONSTRAINT chk_container_place CHECK ((location_id IS NULL) <> (robot_id IS NULL))
 );
-CREATE INDEX idx_container_status ON container (status);
+CREATE INDEX IF NOT EXISTS idx_container_status ON container (status);
 
 -- 논리 참조: (job_id) → job(job_id) — sites/{site_id}/jobs.json
 -- 논리 참조: (pre_job_id) → job(job_id) — sites/{site_id}/jobs.json
-CREATE TABLE job_dependency (
-  job_id                 INTEGER NOT NULL,
-  pre_job_id             INTEGER NOT NULL,
+CREATE TABLE IF NOT EXISTS job_dependency (
+  job_id                 TEXT NOT NULL,
+  pre_job_id             TEXT NOT NULL,
   created_at             TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f','now')),
   PRIMARY KEY (job_id, pre_job_id),
   CONSTRAINT chk_dep_self CHECK (job_id <> pre_job_id)
 );
 
 -- 논리 참조: (job_id) → job(job_id) — sites/{site_id}/jobs.json
-CREATE TABLE inventory_log (
+CREATE TABLE IF NOT EXISTS inventory_log (
   log_id                 INTEGER PRIMARY KEY AUTOINCREMENT,
   container_id           TEXT NOT NULL,
   event                  TEXT NOT NULL CHECK (event IN ('REGISTER','PICK','DROP','ADJUST','LOCK','UNLOCK')),
   from_place             TEXT NULL,
   to_place               TEXT NULL,
-  job_id                 INTEGER NULL,
+  job_id                 TEXT NULL,
   user_id                INTEGER NULL,
   reason                 TEXT NULL,
   created_at             TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f','now')),
   CONSTRAINT fk_inventory_log_container_id FOREIGN KEY (container_id) REFERENCES container(container_id),
   CONSTRAINT fk_inventory_log_user_id FOREIGN KEY (user_id) REFERENCES user(user_id)
 );
-CREATE INDEX idx_inv_container ON inventory_log (container_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_inv_container ON inventory_log (container_id, created_at);
 
 -- 논리 참조: (job_id) → job(job_id) — sites/{site_id}/jobs.json
-CREATE TABLE assignment_log (
+CREATE TABLE IF NOT EXISTS assignment_log (
   assign_log_id          INTEGER PRIMARY KEY AUTOINCREMENT,
-  job_id                 INTEGER NOT NULL,
+  job_id                 TEXT NOT NULL,
   robot_id               TEXT NOT NULL,
   strategy               TEXT NOT NULL CHECK (strategy IN ('GREEDY','COST','OPT')),
   trigger_kind           TEXT NOT NULL CHECK (trigger_kind IN ('ASSIGN','REASSIGN_URGENT','REASSIGN_FAULT','REASSIGN_OPT','REASSIGN_ETA')),
@@ -215,14 +238,14 @@ CREATE TABLE assignment_log (
   chosen                 INTEGER NOT NULL,
   created_at             TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f','now'))
 );
-CREATE INDEX idx_assign_job ON assignment_log (job_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_assign_job ON assignment_log (job_id, created_at);
 
 -- 논리 참조: (job_id) → job(job_id) — sites/{site_id}/jobs.json
-CREATE TABLE order_log (
+CREATE TABLE IF NOT EXISTS order_log (
   order_log_id           INTEGER PRIMARY KEY AUTOINCREMENT,
   order_id               TEXT NOT NULL,
   order_update_id        INTEGER NOT NULL,
-  job_id                 INTEGER NULL,
+  job_id                 TEXT NULL,
   robot_id               TEXT NOT NULL,
   node_count             INTEGER NOT NULL,
   released_count         INTEGER NOT NULL,
@@ -230,10 +253,10 @@ CREATE TABLE order_log (
   payload                TEXT NOT NULL,
   sent_at                TEXT NOT NULL
 );
-CREATE INDEX idx_order_log_order_id ON order_log (order_id);
+CREATE INDEX IF NOT EXISTS idx_order_log_order_id ON order_log (order_id);
 
 -- 논리 참조: (site_id) → site(site_id) — sites/{site_id}/site.json
-CREATE TABLE strategy_config (
+CREATE TABLE IF NOT EXISTS strategy_config (
   config_id              INTEGER PRIMARY KEY AUTOINCREMENT,
   site_id                TEXT NOT NULL,
   allocator              TEXT NOT NULL CHECK (allocator IN ('GREEDY','COST','OPT')),
@@ -272,9 +295,9 @@ CREATE TABLE strategy_config (
   created_at             TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f','now')),
   CONSTRAINT fk_strategy_config_updated_by FOREIGN KEY (updated_by) REFERENCES user(user_id)
 );
-CREATE INDEX idx_cfg_active ON strategy_config (site_id, is_active);
+CREATE INDEX IF NOT EXISTS idx_cfg_active ON strategy_config (site_id, is_active);
 
-CREATE TABLE ai_dataset (
+CREATE TABLE IF NOT EXISTS ai_dataset (
   dataset_id             TEXT NOT NULL,
   module                 TEXT NOT NULL CHECK (module IN ('AI1_CONGESTION','AI2_BATTERY','AI3_ANOMALY')),
   map_id                 TEXT NULL,
@@ -293,7 +316,7 @@ CREATE TABLE ai_dataset (
   CONSTRAINT fk_ai_dataset_created_by FOREIGN KEY (created_by) REFERENCES user(user_id)
 );
 
-CREATE TABLE ai_training_run (
+CREATE TABLE IF NOT EXISTS ai_training_run (
   train_id               INTEGER PRIMARY KEY AUTOINCREMENT,
   module                 TEXT NOT NULL CHECK (module IN ('AI1_CONGESTION','AI2_BATTERY','AI3_ANOMALY')),
   dataset_id             TEXT NOT NULL,
@@ -314,11 +337,11 @@ CREATE TABLE ai_training_run (
   CONSTRAINT fk_ai_training_run_dataset_id FOREIGN KEY (dataset_id) REFERENCES ai_dataset(dataset_id),
   CONSTRAINT fk_ai_training_run_started_by FOREIGN KEY (started_by) REFERENCES user(user_id)
 );
-CREATE INDEX idx_ai_training_run_module ON ai_training_run (module);
-CREATE INDEX idx_ai_training_run_status ON ai_training_run (status);
-CREATE INDEX idx_tr_status ON ai_training_run (status, last_report_at);
+CREATE INDEX IF NOT EXISTS idx_ai_training_run_module ON ai_training_run (module);
+CREATE INDEX IF NOT EXISTS idx_ai_training_run_status ON ai_training_run (status);
+CREATE INDEX IF NOT EXISTS idx_tr_status ON ai_training_run (status, last_report_at);
 
-CREATE TABLE ai_model (
+CREATE TABLE IF NOT EXISTS ai_model (
   model_id               INTEGER PRIMARY KEY AUTOINCREMENT,
   module                 TEXT NOT NULL CHECK (module IN ('AI1_CONGESTION','AI2_BATTERY','AI3_ANOMALY')),
   map_id                 TEXT NULL,
@@ -340,10 +363,10 @@ CREATE TABLE ai_model (
   CONSTRAINT fk_ai_model_train_id FOREIGN KEY (train_id) REFERENCES ai_training_run(train_id),
   CONSTRAINT fk_ai_model_created_by FOREIGN KEY (created_by) REFERENCES user(user_id)
 );
-CREATE INDEX idx_ai_model_module ON ai_model (module);
-CREATE INDEX idx_ai_model_map_id ON ai_model (map_id);
+CREATE INDEX IF NOT EXISTS idx_ai_model_module ON ai_model (module);
+CREATE INDEX IF NOT EXISTS idx_ai_model_map_id ON ai_model (map_id);
 
-CREATE TABLE ai_prediction_log (
+CREATE TABLE IF NOT EXISTS ai_prediction_log (
   pred_id                INTEGER PRIMARY KEY AUTOINCREMENT,
   model_id               INTEGER NULL,
   target_type            TEXT NOT NULL CHECK (target_type IN ('NODE','ROBOT')),
@@ -356,10 +379,10 @@ CREATE TABLE ai_prediction_log (
   created_at             TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f','now')),
   CONSTRAINT fk_ai_prediction_log_model_id FOREIGN KEY (model_id) REFERENCES ai_model(model_id)
 );
-CREATE INDEX idx_ai_prediction_log_run_id ON ai_prediction_log (run_id);
-CREATE INDEX idx_pl_target ON ai_prediction_log (target_type, target_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_ai_prediction_log_run_id ON ai_prediction_log (run_id);
+CREATE INDEX IF NOT EXISTS idx_pl_target ON ai_prediction_log (target_type, target_id, created_at);
 
-CREATE TABLE copilot_log (
+CREATE TABLE IF NOT EXISTS copilot_log (
   log_id                 INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id                INTEGER NOT NULL,
   question               TEXT NOT NULL,
@@ -371,6 +394,3 @@ CREATE TABLE copilot_log (
   created_at             TEXT NOT NULL DEFAULT (strftime('%Y-%m-%d %H:%M:%f','now')),
   CONSTRAINT fk_copilot_log_user_id FOREIGN KEY (user_id) REFERENCES user(user_id)
 );
-
-INSERT INTO user (login_id, password_hash, name, role)
-VALUES ('admin', '$2b$12$<설치 시 생성>', '관리자', 'ADMIN');
